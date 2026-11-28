@@ -108,7 +108,7 @@ Ini merekodkan **bantuan yang telah diterima**, bukan permohonan untuk mendapatk
 
 ### Katalog pemberi bantuan
 
-Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti → Pemberi bantuan** (Pentadbir). Setiap pemberi mempunyai kod (contoh: `MADA`), nama penuh (contoh: *Lembaga Kemajuan Pertanian Muda (MADA)*) dan status. Katalog dimulakan dengan JKM, e-Kasih, Zakat, Khairat, MADA, KPKM dan Lain-lain; tambah atau nyahaktif mengikut keperluan kampung.
+Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti → Pemberi bantuan** (Pentadbir). Setiap pemberi mempunyai kod (contoh: `MADA`), nama penuh (contoh: *Lembaga Kemajuan Pertanian Muda (MADA)*) dan status. Katalog dimulakan dengan JKM, e-Kasih, Zakat, Khairat, MADA, KPKM, LZNK Bulanan, LZNK Rumah, Agensi Swasta, NGO, PERKESO (SOCSO) dan Lain-lain; tambah atau nyahaktif mengikut keperluan kampung.
 
 | Tempat | Cara pemberi dipilih |
 |---|---|
@@ -126,8 +126,8 @@ Borang jenis bantuan (Pentadbir) mempunyai tiga medan tambahan. Nilainya menjadi
 
 | Medan | Pilihan |
 |---|---|
-| **Jenis agihan** | Sekali (one-off), Bulanan, Tahunan atau Lain-lain |
-| **Syarat pemilihan** | **Ketat**: Status Asnaf **Disahkan** sahaja, untuk bantuan yang mesti ikut hukum (contoh: beras fidyah, zakat). **Sederhana**: Disahkan atau **Siasat**. **Umum**: semua isi rumah aktif. |
+| **Tempoh penerima** | Sekali (one-off), Mingguan, Bulanan, Tahunan atau Lain-lain |
+| **Syarat pemilihan** | **Ketat**: Status Asnaf **Disahkan** sahaja, untuk bantuan yang mesti ikut hukum (contoh: beras fidyah, zakat). **Sederhana**: Disahkan atau **Siasat**. **Biasa**: semua isi rumah aktif. |
 | **Max jumlah penerima** | Had bilangan isi rumah dalam satu agihan. Kosongkan jika tiada had. |
 
 Syarat pemilihan berdasarkan **Status Asnaf (penilaian)** yang diisi jawatankuasa pada profil isi rumah. Lihat [Penilaian kebajikan isi rumah](#penilaian-kebajikan-isi-rumah). Kiraan had pendapatan per kapita dalam **Tetapan** hanya dipaparkan sebagai panduan dan tidak menentukan kelayakan agihan.
@@ -136,9 +136,9 @@ Syarat pemilihan berdasarkan **Status Asnaf (penilaian)** yang diisi jawatankuas
 
 Bahagian **Bantuan → Agihan & senarai penerima** digunakan untuk agihan berjadual seperti Foodbank: pilih penerima, dapatkan kelulusan JK, kemudian rekod siapa yang telah menerima. Bahagian ini tersedia untuk Pentadbir dan Petugas yang mempunyai akses modul **Bantuan** serta **Ahli & keluarga**.
 
-1. **Cipta agihan.** Tekan **＋ Agihan baharu** dan pilih jenis bantuan. Syarat, had penerima dan pemberi diisi daripada jenis bantuan. Isi nama agihan, tempoh (contoh: 1 minggu), zon jika agihan pusingan mengikut zon, lokasi (contoh: masjid) dan nilai RM atau kuantiti setiap penerima (contoh: 1 pek).
+1. **Cipta agihan.** Tekan **＋ Agihan baharu** dan pilih jenis bantuan. Syarat, had penerima dan pemberi diisi daripada jenis bantuan. Isi nama agihan, **Tarikh masuk bantuan** (tarikh bantuan/stok diterima daripada pemberi, pilihan), **Jangkaan agihan** mula dan tamat (contoh: tempoh 1 minggu), zon jika agihan pusingan mengikut zon, lokasi (contoh: masjid) dan nilai RM atau kuantiti setiap penerima (contoh: 1 pek).
 2. **Pilih penerima (status Draf).** Ada dua cara:
-   - **Dari agihan:** buka agihan → tab **Pilih penerima**. Senarai isi rumah aktif dikumpulkan mengikut zon dengan lajur Ketua keluarga, No KP, No HP, Umur, Pekerjaan, Pendapatan isi rumah, Per kapita (dengan panduan had: Bawah had / Atas had / Belum lengkap), Bil anak sekolah, Status Asnaf beserta golongan, Keadaan (contoh: IT, SU), OKU, Bantuan agensi lain beserta jumlah sebulan, Bil terima bantuan dan Tarikh akhir terima. Tapis mengikut carian, zon, **Keadaan**, **Layak sahaja** dan **Belum dipilih sahaja**, kemudian tekan **Tambah**.
+   - **Dari agihan:** buka agihan → tab **Pilih penerima**. Senarai isi rumah aktif dikumpulkan mengikut zon dengan lajur Ketua keluarga, No KP, No HP, Umur, Pekerjaan, Pendapatan isi rumah, Per kapita (dengan panduan had: Bawah had / Atas had / Belum lengkap), Bil anak, Bil anak sekolah, Status Asnaf beserta golongan, Keadaan (contoh: IT, SU, serta keadaan lain yang dinyatakan), Borang (tarikh borang diterima), OKU, Bantuan agensi lain beserta jumlah sebulan, Bil terima bantuan dan Tarikh akhir terima. Tapis mengikut carian, zon, **Borang** (diterima / belum), **Keadaan**, **Layak sahaja** dan **Belum dipilih sahaja**, kemudian tekan **Tambah**. Penapis Keadaan boleh menanda lebih daripada satu; isi rumah yang mempunyai **mana-mana** keadaan ditanda akan dipaparkan (contoh: tanda IT dan BT untuk semua ibu atau bapa tunggal).
    - **Dari profil:** buka profil ahli → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
 
    Sistem menolak isi rumah yang tidak memenuhi syarat pemilihan, berada di luar zon agihan, tidak aktif atau melebihi had penerima. Sebab penolakan dipaparkan pada baris calon.
@@ -209,7 +209,7 @@ Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & keb
 
 - No. pengenalan MyKad/pasport, nama panggilan, e-mel dan status perkahwinan. Nombor pengenalan disimpan sebagai teks supaya sifar awal kekal; ruang/sengkang dibuang dan huruf dijadikan huruf besar.
 - Pendapatan bulanan: kosong untuk belum diketahui, `0` jika tiada pendapatan. Nilai RM menerima maksimum dua tempat perpuluhan dan tidak menerima nilai negatif.
-- Status OKU: pilih Ya untuk memaparkan nombor kad, manfaat/bantuan dan nilai bantuan bulanan. Jika status bukan Ya, butiran berkaitan dikosongkan.
+- Status OKU: pilih Ya untuk memaparkan nombor kad, manfaat/bantuan dan nilai bantuan bulanan. Jika status bukan Ya, butiran berkaitan dikosongkan. **Manfaat/bantuan OKU** dipilih daripada JKM, Agensi Swasta, Persendirian, NGO, Tiada Bantuan atau Lain-lain; bagi Lain-lain, isi **Sila nyatakan**. Teks bebas pada rekod lama dipaparkan sebagai Lain-lain dengan keterangan asal dikekalkan.
 - Zon, jenis rumah dan nombor rujukan rumah/peta. Senarai **Kod zon** dan **Kod jenis rumah** hanya memaparkan pilihan yang aktif. Lihat [Kod zon atau jenis rumah tidak aktif](#kod-zon-atau-jenis-rumah-tidak-aktif) di bawah.
 - **Bantuan agensi lain yang diterima isi rumah:** tandakan agensi daripada [katalog pemberi bantuan](#katalog-pemberi-bantuan) (contoh: JKM, Zakat, MADA) jika isi rumah menerima bantuan berkala daripada agensi tersebut, dan isi **Jumlah bantuan agensi bulanan (RM)**. Satu isi rumah boleh menerima lebih daripada satu (contoh: RM500 Zakat dan RM500 JKM = RM1000). Medan ini boleh diisi oleh pemohon sendiri.
 - Latitud dan longitud mesti diisi bersama-sama atau dikosongkan kedua-duanya. Julat latitud −90 hingga 90 dan longitud −180 hingga 180. Koordinat tidak ditentukan secara automatik daripada alamat.
@@ -226,9 +226,10 @@ Borang ahli Pentadbir/Petugas mempunyai bahagian **Penilaian kebajikan (diisi Pe
 
 - **Status Asnaf:** Belum dinilai, **Disahkan**, **Siasat** (masih disiasat) atau **Bukan asnaf**. Status ini digunakan oleh penapis Status Asnaf dalam senarai ahli, Laporan Semakan Asnaf, Ringkasan zon dan syarat pemilihan agihan. Kiraan had pendapatan per kapita hanya dipaparkan sebagai panduan (lihat [Panduan Asnaf](PANDUAN-ASNAF.md)).
 - **Golongan asnaf:** pilih satu atau lebih daripada 8 golongan: Fakir, Miskin, Amil, Muallaf, Riqab, Gharimin, Fisabilillah dan Ibnu sabil. Dipaparkan hanya apabila status Disahkan atau Siasat.
-- **Keadaan isi rumah:** keadaan semasa untuk membantu pemilihan penerima, contohnya IT (ibu tunggal), SU (susah), OKU, SATUA (sakit tua), BT (bapa tunggal), SA (sakit) dan POSKRO (penjaga sakit kronik). Tanda lebih daripada satu jika perlu; contohnya ibu tunggal yang susah ditanda **IT** dan **SU**.
+- **Keadaan isi rumah:** keadaan semasa untuk membantu pemilihan penerima, contohnya IT (ibu tunggal), SU (susah), OKU, SATUA (sakit tua), BT (bapa tunggal), SA (sakit) dan POSKRO (penjaga sakit kronik). Tanda lebih daripada satu jika perlu; contohnya ibu tunggal yang susah ditanda **IT** dan **SU**. Jika keadaan tiada dalam senarai, isi **Keadaan lain (nyatakan)**.
+- **Tarikh borang diterima:** tarikh borang permohonan/maklumat isi rumah diterima jawatankuasa. Kosongkan jika belum diterima. Senarai calon agihan boleh ditapis mengikut borang diterima atau belum.
 
-Senarai keadaan diurus Pentadbir di **Katalog komuniti → Keadaan isi rumah**. Tujuh kod di atas disediakan semasa naik taraf. Tambah kod baharu atau nyahaktif kod yang tidak digunakan; kod tidak aktif kekal pada rekod lama, sama seperti zon.
+Senarai keadaan diurus Pentadbir di **Katalog komuniti → Keadaan isi rumah**. Kod di atas, serta TERLANTAR (sakit terlantar), disediakan semasa naik taraf. Tambah kod baharu atau nyahaktif kod yang tidak digunakan; kod tidak aktif kekal pada rekod lama, sama seperti zon.
 
 Penilaian ini, bersama zon dan bantuan agensi, dibawa kepada ketua baharu semasa pertukaran ketua isi rumah. Semak semula selepas pertukaran.
 

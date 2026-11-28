@@ -7,9 +7,11 @@ import { checkProvider } from './housing.js';
 export const aidColumns=['id','memberId','recipientKind','recipientName','recipientBirthDate','title','category','provider','receivedDate','amountCents','quantity','unit','notes','createdAt','updatedAt','aidTypeId'];
 export const aidTypeColumns=['id','title','category','provider','description','isActive','createdAt','updatedAt','distributionType','selectionRule','maxRecipients'];
 export const aidCategories=['Bantuan tunai','Makanan','Pendidikan','Kesihatan','Perumahan','Lain-lain'];
-export const distributionTypes=['Sekali (one-off)','Bulanan','Tahunan','Lain-lain'];
-// Ketat: Asnaf sahaja · Sederhana: Asnaf atau perlu semakan · Umum: semua isi rumah aktif.
-export const selectionRules=['Ketat','Sederhana','Umum'];
+export const distributionTypes=['Sekali (one-off)','Mingguan','Bulanan','Tahunan','Lain-lain'];
+// Ketat: Asnaf disahkan · Sederhana: disahkan atau Siasat · Biasa: semua isi rumah aktif.
+export const selectionRules=['Ketat','Sederhana','Biasa'];
+// Nilai lama 'Umum' (sebelum dinamakan semula) diterima sebagai 'Biasa', contohnya daripada sandaran JSON.
+export const normalizeSelectionRule=value=>{const v=typeof value==='string'?value.trim():'';return v==='Umum'||!v?'Biasa':v;};
 export function maxRecipientsValue(value) {
   if(value===null || value===undefined || value==='') return null;
   const number=typeof value==='string' && /^\d{1,6}$/.test(value.trim()) ? Number(value) : value;
@@ -39,8 +41,9 @@ export function initializeAid(db) {
   }
   const typeColumns=new Set(db.prepare('PRAGMA table_info(aid_types)').all().map(column=>column.name));
   if(!typeColumns.has('distributionType')) db.exec("ALTER TABLE aid_types ADD COLUMN distributionType TEXT NOT NULL DEFAULT ''");
-  if(!typeColumns.has('selectionRule')) db.exec("ALTER TABLE aid_types ADD COLUMN selectionRule TEXT NOT NULL DEFAULT 'Umum'");
+  if(!typeColumns.has('selectionRule')) db.exec("ALTER TABLE aid_types ADD COLUMN selectionRule TEXT NOT NULL DEFAULT 'Biasa'");
   if(!typeColumns.has('maxRecipients')) db.exec('ALTER TABLE aid_types ADD COLUMN maxRecipients INTEGER');
+  db.exec("UPDATE aid_types SET selectionRule='Biasa' WHERE selectionRule='Umum'");
 }
 function text(value,max=200) {
   if(typeof value!=='string' || value.length>max) throw Error('Maklumat bantuan tidak sah atau terlalu panjang.');
@@ -85,9 +88,9 @@ export function validateAid(input,member,previous,historical=false) {
 export function validateAidType(input) {
   const title=text(input.title),category=text(input.category,50),provider=text(input.provider || ''),description=text(input.description || '',1000);
   if(!title || !aidCategories.includes(category) || ![0,1].includes(input.isActive??1)) throw Error('Sila lengkapkan nama, kategori dan status jenis bantuan yang sah.');
-  const distributionType=text(input.distributionType ?? '',50),selectionRule=text(input.selectionRule || 'Umum',20);
+  const distributionType=text(input.distributionType ?? '',50),selectionRule=normalizeSelectionRule(text(input.selectionRule || '',20));
   if(distributionType && !distributionTypes.includes(distributionType)) throw Error('Sila pilih jenis agihan yang sah.');
-  if(!selectionRules.includes(selectionRule)) throw Error('Sila pilih syarat pemilihan Ketat, Sederhana atau Umum.');
+  if(!selectionRules.includes(selectionRule)) throw Error('Sila pilih syarat pemilihan Ketat, Sederhana atau Biasa.');
   return {title,category,provider,description,isActive:input.isActive??1,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients)};
 }
 export function readAidTypes(input) {

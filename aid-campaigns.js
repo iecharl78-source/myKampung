@@ -3,7 +3,7 @@ import {withAudit} from './accounts.js';
 import {memberModules} from './access-settings.js';
 import {readAsnafSettings,classifyAsnaf,incomeCents} from './asnaf.js';
 import {deathLabels} from './deaths.js';
-import {validateAid,distributionTypes,selectionRules,maxRecipientsValue} from './aid.js';
+import {validateAid,distributionTypes,selectionRules,maxRecipientsValue,normalizeSelectionRule} from './aid.js';
 import {todayInMalaysia,calculateAge} from './public/age.js';
 import {checkProvider} from './housing.js';
 
@@ -14,6 +14,9 @@ export function initializeAidCampaigns(db){
  db.exec(`CREATE TABLE IF NOT EXISTS aid_campaigns(id INTEGER PRIMARY KEY,aidTypeId INTEGER NOT NULL REFERENCES aid_types(id),title TEXT NOT NULL,provider TEXT NOT NULL,distributionType TEXT NOT NULL,selectionRule TEXT NOT NULL,maxRecipients INTEGER,zoneCode TEXT NOT NULL DEFAULT '',location TEXT NOT NULL DEFAULT '',startDate TEXT NOT NULL,endDate TEXT NOT NULL,amountCents INTEGER,quantity REAL,unit TEXT NOT NULL DEFAULT '',notes TEXT NOT NULL DEFAULT '',status TEXT NOT NULL CHECK(status IN ('draft','submitted','approved','completed','cancelled')),approvalNote TEXT NOT NULL DEFAULT '',approvedBy TEXT NOT NULL DEFAULT '',approvedAt TEXT NOT NULL DEFAULT '',createdBy TEXT NOT NULL,createdAt TEXT NOT NULL,updatedAt TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS aid_campaign_participants(id INTEGER PRIMARY KEY,campaignId INTEGER NOT NULL REFERENCES aid_campaigns(id) ON DELETE CASCADE,memberId INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,addedBy TEXT NOT NULL,addedAt TEXT NOT NULL,aidId INTEGER REFERENCES aid_records(id) ON DELETE SET NULL,UNIQUE(campaignId,memberId));
   CREATE INDEX IF NOT EXISTS aid_campaign_participant_member ON aid_campaign_participants(memberId);`);
+ // Tarikh masuk bantuan (stok/dana diterima daripada pemberi).
+ if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name==='arrivalDate'))db.exec("ALTER TABLE aid_campaigns ADD COLUMN arrivalDate TEXT NOT NULL DEFAULT ''");
+ db.exec("UPDATE aid_campaigns SET selectionRule='Biasa' WHERE selectionRule='Umum'");
 }
 
 const text=(value,max=200)=>{if(value==null)value='';if(typeof value!=='string'||value.length>max)throw Error('Maklumat agihan tidak sah atau terlalu panjang.');return value.trim();};
@@ -27,20 +30,21 @@ function cents(value){
 
 export function validateCampaign(input,type,previous=null){
  if(!type)throw Error('Sila pilih jenis bantuan yang sah.');
- const title=text(input.title||type.title),provider=text(input.provider||type.provider),distributionType=text(input.distributionType??type.distributionType,50),selectionRule=text(input.selectionRule||type.selectionRule||'Umum',20);
+ const title=text(input.title||type.title),provider=text(input.provider||type.provider),distributionType=text(input.distributionType??type.distributionType,50),selectionRule=normalizeSelectionRule(text(input.selectionRule||type.selectionRule||'',20));
  if(!title||!provider)throw Error('Sila lengkapkan nama agihan dan pemberi / agensi.');
  if(distributionType&&!distributionTypes.includes(distributionType))throw Error('Sila pilih jenis agihan yang sah.');
- if(!selectionRules.includes(selectionRule))throw Error('Sila pilih syarat pemilihan Ketat, Sederhana atau Umum.');
+ if(!selectionRules.includes(selectionRule))throw Error('Sila pilih syarat pemilihan Ketat, Sederhana atau Biasa.');
  const startDate=text(input.startDate,10),endDate=text(input.endDate,10);
- if(!validDate(startDate)||!validDate(endDate)||endDate<startDate)throw Error('Sila isi tarikh mula dan tamat agihan yang sah (tamat tidak lebih awal daripada mula).');
+ if(!validDate(startDate)||!validDate(endDate)||endDate<startDate)throw Error('Sila isi jangkaan agihan mula dan tamat yang sah (tamat tidak lebih awal daripada mula).');
+ const arrivalDate=text(input.arrivalDate,10);if(arrivalDate&&!validDate(arrivalDate))throw Error('Sila isi tarikh masuk bantuan yang sah atau kosongkan.');
  const amountCents=cents(input.amount);let quantity=null,unit=text(input.unit,50);
  if(input.quantity!==''&&input.quantity!=null){if(!/^\d+(\.\d{1,3})?$/.test(String(input.quantity))||Number(input.quantity)<=0||Number(input.quantity)>1000000)throw Error('Maklumat kuantiti setiap penerima mesti lebih daripada sifar.');quantity=Number(input.quantity);if(!unit)throw Error('Sila isi unit bantuan, contohnya pek atau bakul.');}else unit='';
  if(amountCents===null&&quantity===null)throw Error('Sila isi nilai RM atau kuantiti yang diterima setiap penerima.');
- return {aidTypeId:type.id,title,provider,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients===undefined?type.maxRecipients:input.maxRecipients),zoneCode:text(input.zoneCode,30),location:text(input.location,300),startDate,endDate,amountCents,quantity,unit,notes:text(input.notes,2000)};
+ return {aidTypeId:type.id,title,provider,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients===undefined?type.maxRecipients:input.maxRecipients),zoneCode:text(input.zoneCode,30),location:text(input.location,300),arrivalDate,startDate,endDate,amountCents,quantity,unit,notes:text(input.notes,2000)};
 }
 
 // Kelayakan mengikut syarat pemilihan (status Asnaf penilaian jawatankuasa) dan zon agihan; senarai kosong bermaksud layak.
-// Ketat: Asnaf disahkan sahaja · Sederhana: disahkan atau dalam siasatan · Umum: semua isi rumah aktif.
+// Ketat: Asnaf disahkan sahaja · Sederhana: disahkan atau dalam siasatan · Biasa: semua isi rumah aktif.
 export function eligibilityReasons(campaign,member){
  const reasons=[],status=member.asnafStatus||'';
  if(member.isActive!==1)reasons.push('Isi rumah tidak aktif');
@@ -56,11 +60,12 @@ function householdProfile(member,{thresholdCents,zones,aidStats,conditions}){
  const stats=aidStats.get(member.id);
  return {memberId:member.id,name:member.name,isActive:member.isActive,zoneCode:member.zoneCode||'',zoneName:zones.get(member.zoneCode)||'',identificationNumber:member.identificationNumber||'',phone:member.phone,age:calculateAge(member.birthDate),occupation:member.occupation||member.employmentStatus||'',
   householdIncome:(asnaf.totalIncomeCents??knownIncome)/100,incomeComplete:asnaf.totalIncomeCents!==null,perCapita:asnaf.averageIncome,residentCount:asnaf.residentCount,
+  childrenCount:member.household.filter(p=>!p.deathDate&&p.relationship==='Anak').length,
   schoolChildren:member.household.filter(p=>!p.deathDate&&p.employmentStatus==='Pelajar'&&schoolLevels.includes(p.educationLevel)).length,
   disabilityCount:alive.filter(p=>p.disabilityStatus==='Ya').length,
   // incomeGuide ialah kiraan had per kapita (panduan sahaja); asnafStatus ialah keputusan jawatankuasa.
   incomeGuide:asnaf.state,asnafStatus:member.asnafStatus||'',asnafCategories:member.asnafCategories||'',
-  conditions:(member.householdConditions||'').split(',').filter(Boolean).map(code=>({code,name:conditions.get(code)||code})),
+  conditions:(member.householdConditions||'').split(',').filter(Boolean).map(code=>({code,name:conditions.get(code)||code})),conditionsNote:member.householdConditionsNote||'',formReceivedDate:member.formReceivedDate||'',
   externalAid:member.externalAid||'',externalAidMonthly:member.externalAidMonthly||'',aidCount:stats?.n||0,lastAidDate:stats?.last||''};
 }
 function context(db){
@@ -87,7 +92,7 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
   const input=await body(req),type=db.prepare('SELECT * FROM aid_types WHERE id=?').get(Number.isSafeInteger(input.aidTypeId)?input.aidTypeId:-1);
   if(type&&!type.isActive)throw Error('Sila pilih jenis bantuan yang aktif.');
   const record=validateCampaign(input,type);checkZone(db,record.zoneCode,null);checkProvider(db,record.provider,[type.provider]);const time=now();
-  const result=withAudit(db,user,'Cipta agihan bantuan','agihan',null,()=>db.prepare('INSERT INTO aid_campaigns(aidTypeId,title,provider,distributionType,selectionRule,maxRecipients,zoneCode,location,startDate,endDate,amountCents,quantity,unit,notes,status,createdBy,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,'draft',user.username,time,time),record.title);
+  const result=withAudit(db,user,'Cipta agihan bantuan','agihan',null,()=>db.prepare('INSERT INTO aid_campaigns(aidTypeId,title,provider,distributionType,selectionRule,maxRecipients,zoneCode,location,arrivalDate,startDate,endDate,amountCents,quantity,unit,notes,status,createdBy,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,'draft',user.username,time,time),record.title);
   json(res,201,{id:Number(result.lastInsertRowid)});return true;
  }
  const match=path.match(/^\/api\/aid-campaigns\/(\d+)(?:\/(candidates|participants|status|receive)(?:\/(\d+)\/(remove))?)?$/);
@@ -106,7 +111,7 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
   const record=validateCampaign(input,type,campaign);checkZone(db,record.zoneCode,campaign.zoneCode);checkProvider(db,record.provider,[type?.provider,campaign.provider]);
   const count=db.prepare('SELECT count(*) n FROM aid_campaign_participants WHERE campaignId=?').get(campaign.id).n;
   if(record.maxRecipients!==null&&record.maxRecipients<count)throw Error(`Sila buang penerima dahulu: ${count} penerima sudah dipilih melebihi had ${record.maxRecipients}.`);
-  withAudit(db,user,'Kemas kini agihan bantuan','agihan',campaign.id,()=>db.prepare('UPDATE aid_campaigns SET aidTypeId=?,title=?,provider=?,distributionType=?,selectionRule=?,maxRecipients=?,zoneCode=?,location=?,startDate=?,endDate=?,amountCents=?,quantity=?,unit=?,notes=?,updatedAt=? WHERE id=?').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,new Date(Math.max(Date.now(),Date.parse(campaign.updatedAt)+1)).toISOString(),campaign.id),record.title);
+  withAudit(db,user,'Kemas kini agihan bantuan','agihan',campaign.id,()=>db.prepare('UPDATE aid_campaigns SET aidTypeId=?,title=?,provider=?,distributionType=?,selectionRule=?,maxRecipients=?,zoneCode=?,location=?,arrivalDate=?,startDate=?,endDate=?,amountCents=?,quantity=?,unit=?,notes=?,updatedAt=? WHERE id=?').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,new Date(Math.max(Date.now(),Date.parse(campaign.updatedAt)+1)).toISOString(),campaign.id),record.title);
   json(res,200,{ok:true});return true;
  }
  if(action==='candidates'&&req.method==='GET'){

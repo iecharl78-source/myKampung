@@ -26,15 +26,21 @@ export function initializeHousing(db){
 }
 // Katalog keadaan isi rumah (contoh: IT ibu tunggal, SU susah); dimulakan dengan kod yang digunakan komuniti.
 export const defaultConditions=[['IT','Ibu tunggal'],['BT','Bapa tunggal'],['SU','Susah'],['OKU','OKU'],['SA','Sakit'],['SATUA','Sakit tua'],['POSKRO','Penjaga sakit kronik']];
+// Entri tambahan (selepas pelancaran): dimasukkan sekali jika kod dan nama belum wujud; pentadbir boleh menyahaktifkannya.
+const addedConditions=[['TERLANTAR','Sakit terlantar']];
+const addedProviders=[['LZNK-BLN','LZNK Bulanan'],['LZNK-RMH','LZNK Rumah'],['SWASTA','Agensi Swasta'],['NGO','NGO'],['SOCSO','PERKESO (SOCSO)']];
+function addMissing(db,table,items){const rows=db.prepare(`SELECT code,name FROM ${table}`).all(),now=new Date().toISOString();for(const [code,name] of items)if(!rows.some(r=>r.code===code||r.name.trim().toLocaleLowerCase('ms')===name.toLocaleLowerCase('ms')))db.prepare(`INSERT INTO ${table}(code,name,isActive,updatedAt) VALUES(?,?,1,?)`).run(code,name,now);}
 function initializeConditions(db){
  db.exec('CREATE TABLE IF NOT EXISTS household_conditions(id INTEGER PRIMARY KEY,code TEXT NOT NULL UNIQUE,name TEXT NOT NULL,isActive INTEGER NOT NULL CHECK(isActive IN(0,1)),updatedAt TEXT NOT NULL)');
  if(!db.prepare('SELECT id FROM household_conditions LIMIT 1').get()){const now=new Date().toISOString(),insert=db.prepare('INSERT INTO household_conditions(code,name,isActive,updatedAt) VALUES(?,?,1,?)');for(const [code,name] of defaultConditions)insert.run(code,name,now);}
+ addMissing(db,'household_conditions',addedConditions);
 }
 // Katalog pemberi bantuan / agensi. Rekod bantuan menyimpan nama pemberi sebagai teks (sejarah); katalog menyeragamkan pilihan.
 export const defaultProviders=[['JKM','Jabatan Kebajikan Masyarakat (JKM)'],['EKASIH','e-Kasih'],['ZAKAT','Zakat'],['KHAIRAT','Khairat'],['MADA','Lembaga Kemajuan Pertanian Muda (MADA)'],['KPKM','Kementerian Pertanian dan Keterjaminan Makanan (KPKM)'],['LAIN','Lain-lain']];
 function initializeProviders(db){
  db.exec('CREATE TABLE IF NOT EXISTS aid_providers(id INTEGER PRIMARY KEY,code TEXT NOT NULL UNIQUE,name TEXT NOT NULL,isActive INTEGER NOT NULL CHECK(isActive IN(0,1)),updatedAt TEXT NOT NULL)');
  if(!db.prepare('SELECT id FROM aid_providers LIMIT 1').get()){const now=new Date().toISOString(),insert=db.prepare('INSERT INTO aid_providers(code,name,isActive,updatedAt) VALUES(?,?,1,?)');for(const [code,name] of defaultProviders)insert.run(code,name,now);}
+ addMissing(db,'aid_providers',addedProviders);
 }
 const sameName=(a,b)=>String(a??'').trim().toLocaleLowerCase('ms')===String(b??'').trim().toLocaleLowerCase('ms');
 // Pemberi untuk jenis bantuan/agihan mesti daripada katalog aktif; nilai lama pada rekod yang sama dikekalkan.

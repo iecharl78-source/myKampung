@@ -10,6 +10,7 @@ import {normalizeWelfare} from '../public/resident-fields.js';
 import {eligibilityReasons} from '../aid-campaigns.js';
 import {todayInMalaysia} from '../public/age.js';
 import {registrationData} from '../registrations.js';
+import {normalizeResident} from '../public/resident-fields.js';
 
 test('Kebajikan isi rumah: agensi, jumlah bulanan, status Asnaf, golongan dan keadaan disahkan',()=>{
  assert.equal(normalizeWelfare({externalAid:'ZAKAT, JKM,ZAKAT'}).externalAid,'JKM,ZAKAT');
@@ -23,15 +24,24 @@ test('Kebajikan isi rumah: agensi, jumlah bulanan, status Asnaf, golongan dan ke
  for(const input of [{asnafStatus:'Ya'},{asnafStatus:'Disahkan',asnafCategories:'Kaya'},{householdConditions:'it kecil'}])assert.throws(()=>normalizeWelfare(input));
 });
 
-test('Pendaftaran awam tidak boleh mengisi penilaian Asnaf atau keadaan',()=>{
- const data=registrationData({employmentStatus:'Bekerja',household:[],asnafStatus:'Disahkan',asnafCategories:'Fakir',householdConditions:'IT'},input=>input);
- assert.equal(data.asnafStatus,'');assert.equal(data.asnafCategories,'');assert.equal(data.householdConditions,'');
+test('Pendaftaran awam tidak boleh mengisi penilaian Asnaf, keadaan atau tarikh borang',()=>{
+ const data=registrationData({employmentStatus:'Bekerja',household:[],asnafStatus:'Disahkan',asnafCategories:'Fakir',householdConditions:'IT',householdConditionsNote:'Yatim',formReceivedDate:'2026-01-01'},input=>input);
+ for(const key of ['asnafStatus','asnafCategories','householdConditions','householdConditionsNote','formReceivedDate'])assert.equal(data[key],'',key);
+});
+
+test('Manfaat OKU: pilihan tetap, Lain-lain wajib dinyatakan, teks lama dikekalkan di bawah Lain-lain',()=>{
+ const oku=v=>normalizeResident({disabilityStatus:'Ya',disabilityBenefit:v}).disabilityBenefit;
+ assert.equal(oku('JKM'),'JKM');assert.equal(oku('Tiada Bantuan'),'Tiada Bantuan');assert.equal(oku('Lain-lain: Zakat OKU'),'Lain-lain: Zakat OKU');assert.equal(oku('Elaun bulanan'),'Lain-lain: Elaun bulanan');assert.equal(oku(''),'');
+ assert.throws(()=>oku('Lain-lain'));assert.throws(()=>oku('Lain-lain:  '));
+ assert.equal(normalizeResident({disabilityStatus:'Tidak',disabilityBenefit:'JKM'}).disabilityBenefit,'');
+ assert.throws(()=>normalizeWelfare({formReceivedDate:'2999-01-01'}),'tarikh borang masa hadapan ditolak');
 });
 
 test('Syarat pemilihan: Ketat Asnaf disahkan sahaja, Sederhana termasuk Siasat, Umum semua; zon dihormati',()=>{
  const m=asnafStatus=>({isActive:1,zoneCode:'A',asnafStatus}),rule=(selectionRule,zoneCode='')=>({selectionRule,zoneCode});
  assert.deepEqual(eligibilityReasons(rule('Ketat','A'),m('Disahkan')),[]);
  for(const s of ['Siasat','Bukan asnaf',''])assert.equal(eligibilityReasons(rule('Ketat'),m(s)).length,1,'Ketat menolak '+s);
+ assert.deepEqual(eligibilityReasons(rule('Biasa'),m('')),[]);
  for(const s of ['Disahkan','Siasat'])assert.deepEqual(eligibilityReasons(rule('Sederhana'),m(s)),[]);
  for(const s of ['Bukan asnaf',''])assert.equal(eligibilityReasons(rule('Sederhana'),m(s)).length,1);
  assert.deepEqual(eligibilityReasons(rule('Umum'),m('')),[]);
@@ -55,6 +65,9 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.equal((await req('/api/housing/providers','POST',{code:'LZNK',name:'LZNK',isActive:1})).status,201);
   assert.equal((await req('/api/housing/providers','POST',{code:'LZNK2',name:'lznk',isActive:1})).status,409,'nama pemberi unik');
   r=await req('/api/aid-types','POST',{title:'Foodbank LZNK',category:'Makanan',provider:'LZNK',distributionType:'Sekali (one-off)',selectionRule:'Ketat',maxRecipients:'2',isActive:1});assert.equal(r.status,201);const typeId=(await r.json()).id;
+  r=await req('/api/aid-types','POST',{title:'Bantuan Jumaat',category:'Makanan',provider:'LZNK',distributionType:'Mingguan',selectionRule:'Umum',isActive:1});assert.equal(r.status,201,await r.clone().text());
+  const weekly=(await (await req('/api/aid-types')).json()).find(t=>t.title==='Bantuan Jumaat');assert.equal(weekly.selectionRule,'Biasa','Umum lama ditukar kepada Biasa');assert.equal(weekly.distributionType,'Mingguan');
+  const catalog2=await (await req('/api/housing/catalog')).json();assert.ok(catalog2.conditions.some(c=>c.code==='TERLANTAR'));assert.ok(['LZNK-BLN','LZNK-RMH','SWASTA','NGO','SOCSO'].every(code=>catalog2.providers.some(p=>p.code===code)));
   const type=(await (await req('/api/aid-types')).json()).find(t=>t.id===typeId);assert.equal(type.maxRecipients,2);assert.equal(type.selectionRule,'Ketat');
 
   const ids={};let n=0;
@@ -62,7 +75,7 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.equal((await req('/api/members','POST',{name:'Agensi Salah',phone:'0139999999',address1:'X',country:'Malaysia',household:[],externalAid:'TIADA'})).status,400,'agensi mesti daripada katalog');
   assert.equal((await req('/api/members','POST',{name:'Keadaan Salah',phone:'0139999998',address1:'X',country:'Malaysia',household:[],householdConditions:'TIADA'})).status,400);
   const conditions=(await (await req('/api/housing/catalog')).json()).conditions;assert.ok(conditions.some(c=>c.code==='IT'&&c.name==='Ibu tunggal'),'katalog keadaan dimulakan');
-  await add('asnaf1',{monthlyIncome:'5000',zoneCode:'A',asnafStatus:'Disahkan',asnafCategories:'Miskin',householdConditions:'IT,SU'});
+  await add('asnaf1',{monthlyIncome:'5000',zoneCode:'A',asnafStatus:'Disahkan',asnafCategories:'Miskin',householdConditions:'IT,SU',householdConditionsNote:'Anak yatim',formReceivedDate:'2026-01-02',household:[{name:'Anak Satu',relationship:'Anak',employmentStatus:'Pelajar',educationLevel:'Sekolah rendah',livesWithMember:'Ya',monthlyIncome:'0'},{name:'Isteri',relationship:'Pasangan',employmentStatus:'Suri rumah',livesWithMember:'Ya',monthlyIncome:'0'}]});
   await add('kaya',{monthlyIncome:'100',zoneCode:'A',asnafStatus:'Bukan asnaf'});
   await add('semak',{monthlyIncome:'',zoneCode:'A',asnafStatus:'Siasat'});
   await add('zonB',{monthlyIncome:'100',zoneCode:'B',asnafStatus:'Disahkan'});
@@ -86,13 +99,15 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.equal((await req('/api/aid-campaigns','POST',{aidTypeId:typeId,startDate:'2026-12-01',endDate:'2026-11-01',amount:'50'})).status,400);
   assert.equal((await req('/api/aid-campaigns','POST',{aidTypeId:typeId,startDate:'2026-12-01',endDate:'2026-12-07'})).status,400,'nilai/kuantiti wajib');
   assert.equal((await req('/api/aid-campaigns','POST',{aidTypeId:typeId,provider:'Syarikat Rawak',startDate:'2026-12-01',endDate:'2026-12-07',amount:'10'})).status,400,'pemberi agihan mesti daripada katalog');
-  r=await req('/api/aid-campaigns','POST',{aidTypeId:typeId,title:'Foodbank Disember',zoneCode:'A',location:'Masjid Kampung',startDate:'2026-01-01',endDate:'2026-01-07',quantity:'1',unit:'pek'});assert.equal(r.status,201);const id=(await r.json()).id;
-  let detail=await (await req('/api/aid-campaigns/'+id)).json();assert.equal(detail.campaign.selectionRule,'Ketat');assert.equal(detail.campaign.maxRecipients,2);assert.equal(detail.campaign.provider,'LZNK');assert.equal(detail.campaign.status,'draft');
+  assert.equal((await req('/api/aid-campaigns','POST',{aidTypeId:typeId,arrivalDate:'2026-13-01',startDate:'2026-01-01',endDate:'2026-01-07',quantity:'1',unit:'pek'})).status,400,'tarikh masuk tidak sah');
+  r=await req('/api/aid-campaigns','POST',{aidTypeId:typeId,title:'Foodbank Disember',zoneCode:'A',location:'Masjid Kampung',arrivalDate:'2025-12-28',startDate:'2026-01-01',endDate:'2026-01-07',quantity:'1',unit:'pek'});assert.equal(r.status,201);const id=(await r.json()).id;
+  let detail=await (await req('/api/aid-campaigns/'+id)).json();assert.equal(detail.campaign.selectionRule,'Ketat');assert.equal(detail.campaign.maxRecipients,2);assert.equal(detail.campaign.provider,'LZNK');assert.equal(detail.campaign.status,'draft');assert.equal(detail.campaign.arrivalDate,'2025-12-28');
 
   const candidates=(await (await req(`/api/aid-campaigns/${id}/candidates`)).json()).rows,row=key=>candidates.find(c=>c.memberId===ids[key]);
   assert.deepEqual(row('asnaf1').reasons,[]);assert.ok(row('kaya').reasons.length);assert.ok(row('semak').reasons.length);assert.equal(row('zonB').reasons[0],'Di luar zon agihan');
   assert.equal(row('zakat').externalAid,'JKM,ZAKAT');assert.equal(row('zakat').externalAidMonthly,'1000.00');assert.equal(row('zakat').zoneName,'Kampung A');
   assert.equal(row('asnaf1').asnafStatus,'Disahkan');assert.equal(row('asnaf1').asnafCategories,'Miskin');assert.deepEqual(row('asnaf1').conditions.map(c=>c.code),['IT','SU']);assert.equal(row('asnaf1').incomeGuide,'not_asnaf','panduan per kapita tidak menentukan kelayakan');
+  assert.equal(row('asnaf1').childrenCount,1);assert.equal(row('asnaf1').schoolChildren,1);assert.equal(row('asnaf1').conditionsNote,'Anak yatim');assert.equal(row('asnaf1').formReceivedDate,'2026-01-02');assert.equal(row('kaya').formReceivedDate,'');
   assert.match(row('semak').reasons[0],/siasatan/);
   assert.equal(candidates.at(-1).zoneCode,'B','disusun mengikut zon');
 
