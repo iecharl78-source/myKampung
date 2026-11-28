@@ -84,7 +84,7 @@ async function body(req, limit=262144) {
   const raw=Buffer.concat(chunks).toString('utf8');
   try { return JSON.parse(raw); } catch { throw Error('Format data tidak sah.'); }
 }
-function validate(input,{catalog=true,existingMember=null}={}) {
+function validate(input,{catalog=true,existingMember=null,housingBase=existingMember}={}) {
   const text = (v, max = 200) => { if (typeof v !== 'string' || v.length > max) throw Error('Maklumat tidak sah atau terlalu panjang.'); return v.trim(); };
   const name = text(input.name), phone = text(input.phone, 30);
   const addressParts = {
@@ -111,7 +111,7 @@ function validate(input,{catalog=true,existingMember=null}={}) {
   const deactivatedAt=isActive===0 ? text(input.deactivatedAt ?? '',50) : '';
   if(deactivatedAt && !Number.isFinite(Date.parse(deactivatedAt))) throw Error('Tarikh nyahaktif tidak sah.');
   const inactivityReason=isActive===0 ? text(input.inactivityReason ?? '',500) : '';
-  const details=normalizeMemberDetails(input);if(catalog)checkHousing(db,details);
+  const details=normalizeMemberDetails(input);if(catalog)checkHousing(db,details,housingBase);
   return {name, phone, address, ...addressParts, ...details, birthDate:date(input.birthDate), gender, occupation:text(input.occupation || ''), household,isActive,deactivatedAt,inactivityReason};
 }
 const staticFiles = {'/':['index.html','text/html'], '/daftar':['registration.html','text/html'], '/daftar/':['registration.html','text/html'], '/registration.js':['registration.js','text/javascript'], '/registrations-ui.js':['registrations-ui.js','text/javascript'], '/portal-ui.js':['portal-ui.js','text/javascript'], '/dashboard-ui.js':['dashboard-ui.js','text/javascript'], '/security-ui.js':['security-ui.js','text/javascript'], '/task-hub-ui.js':['task-hub-ui.js','text/javascript'], '/member-history-ui.js':['member-history-ui.js','text/javascript'], '/data-quality-ui.js':['data-quality-ui.js','text/javascript'], '/backup-monitor-ui.js':['backup-monitor-ui.js','text/javascript'], '/portal-aid.js':['portal-aid.js','text/javascript'], '/asnaf-settings-ui.js':['asnaf-settings-ui.js','text/javascript'], '/administration-ui.js':['administration-ui.js','text/javascript'], '/khairat-ui.js':['khairat-ui.js','text/javascript'], '/deaths-ui.js':['deaths-ui.js','text/javascript'], '/head-changes-ui.js':['head-changes-ui.js','text/javascript'], '/ui-icons.js':['ui-icons.js','text/javascript'], '/navigation.js':['navigation.js','text/javascript'], '/app.js':['app.js','text/javascript'], '/reports-ui.js':['reports-ui.js','text/javascript'], '/acknowledgement-status.js':['acknowledgement-status.js','text/javascript'], '/aid-acknowledgements-ui.js':['aid-acknowledgements-ui.js','text/javascript'], '/aid-ui.js':['aid-ui.js','text/javascript'], '/password-tools.js':['password-tools.js','text/javascript'], '/form-state.js':['form-state.js','text/javascript'], '/age.js':['age.js','text/javascript'], '/address.js':['address.js','text/javascript'], '/education.js':['education.js','text/javascript'], '/family-residence.js':['family-residence.js','text/javascript'], '/resident-fields.js':['resident-fields.js','text/javascript'], '/phase-one-ui.js':['phase-one-ui.js','text/javascript'], '/member-details.js':['member-details.js','text/javascript'], '/style.css':['style.css','text/css']};

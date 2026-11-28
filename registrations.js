@@ -90,7 +90,7 @@ export async function registrationRoutes({req,res,path,user,db,json,body,validat
     if(row.status!=='pending' || row.updatedAt!==input.expectedUpdatedAt){json(res,409,{error:'Permohonan telah diproses atau berubah. Muat semula senarai.'});return true;}
     if(!['approve','reject'].includes(input.decision) || typeof input.reviewNote!=='string' || input.reviewNote.length>1000)throw Error('Maklumat keputusan semakan tidak sah.');
     const note=input.reviewNote.trim();if(input.decision==='reject' && !note)throw Error('Sila nyatakan sebab permohonan ditolak.');
-    const data=registrationData(JSON.parse(row.data),validate),now=new Date().toISOString();
+    const submitted=JSON.parse(row.data),data=registrationData(submitted,d=>validate(d,{housingBase:submitted})),now=new Date().toISOString();
     if(input.decision==='approve') {
       const records=db.prepare('SELECT * FROM members ORDER BY id DESC').all().map(m=>({...m,household:JSON.parse(m.household)})),matches=duplicateMatches(data,records);
       const confirmation=digest({id:row.id,data,matches});

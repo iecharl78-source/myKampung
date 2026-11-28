@@ -57,6 +57,10 @@ test('Fasa satu: katalog, profil/keluarga, kelulusan ahli, laporan, sandaran dan
  const snapshot=await (await req('/api/backup')).json();assert.equal(snapshot.version,8);assert.equal(snapshot.housing.zones.length,1);
  const preview=await (await req('/api/restore/preview','POST',snapshot)).json();r=await req('/api/restore/confirm','POST',{previewToken:preview.previewToken,password,confirmation:'PULIHKAN'});assert.equal(r.status,200,await r.clone().text());
  const final=(await (await req('/api/members')).json())[0];assert.equal(final.monthlyIncome,'3000.00');assert.equal(final.household[0].identificationNumber,'101122034456');assert.equal(final.houseReference,'PETA-002');assert.equal(final.household[0].residencePostcode,'05000');
+ const zoneA=(await (await req('/api/housing/catalog')).json()).zones.find(z=>z.code==='A');assert.equal((await req('/api/housing/zones/'+zoneA.id,'PUT',{code:'A',name:zoneA.name,isActive:0,expectedUpdatedAt:zoneA.updatedAt})).status,200);assert.equal((await req('/api/housing/zones','POST',{code:'LAMA',name:'Zon lama',isActive:0})).status,201);
+ r=await req('/api/members','POST',{...data,name:'Penduduk Zon Lama',phone:'0199999999',identificationNumber:'770101015555',household:[]});assert.equal(r.status,400);assert.match((await r.json()).error,/tidak aktif/);
+ assert.equal((await req(`/api/members/${id}`,'PUT',{...final,occupation:'Guru'})).status,200,'kod tidak aktif sedia ada dikekalkan');
+ r=await req(`/api/members/${id}`,'PUT',{...final,zoneCode:'LAMA'});assert.equal(r.status,400);assert.match((await r.json()).error,/tidak aktif/);
  const verified=new DatabaseSync(join(dir,'kampung.sqlite'));try{assert.equal(verified.prepare('SELECT count(*) n FROM family_members').get().n,1);assert.equal(verified.prepare('PRAGMA foreign_key_check').all().length,0);}finally{verified.close();}
  }finally{if(child.exitCode===null){const exit=once(child,'exit');child.kill();await exit;}await rm(dir,{recursive:true,force:true});}
 });

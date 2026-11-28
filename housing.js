@@ -27,7 +27,8 @@ function validateItem(input){const code=typeof input.code==='string'?input.code.
 export function readHousing(input){
  if(input.version<6)return {zones:[],housingTypes:[]};const result={};for(const kind of ['zones','housingTypes']){const ids=new Set(),codes=new Set();if(!Array.isArray(input.housing?.[kind])||input.housing[kind].length>20000)throw Error('Maklumat katalog rumah dalam sandaran tidak sah.');result[kind]=input.housing[kind].map(r=>{const v=validateItem(r);if(!Number.isSafeInteger(r.id)||r.id<1||ids.has(r.id)||codes.has(v.code)||!Number.isFinite(Date.parse(r.updatedAt)))throw Error('Maklumat katalog rumah berganda atau tidak sah.');ids.add(r.id);codes.add(v.code);return {...v,id:r.id,updatedAt:r.updatedAt};});}return result;
 }
-export function checkHousing(db,data){for(const [k,table] of [['zoneCode','community_zones'],['housingTypeCode','housing_types']])if(data[k]&&!db.prepare(`SELECT id FROM ${table} WHERE code=?`).get(data[k]))throw Error('Sila pilih zon dan jenis rumah yang terdapat dalam katalog.');}
+// Kod tidak aktif hanya diterima jika sama dengan nilai sedia ada rekod (base), supaya rekod lama tidak tersekat.
+export function checkHousing(db,data,base=null){for(const [k,table,label] of [['zoneCode','community_zones','Kod zon'],['housingTypeCode','housing_types','Kod jenis rumah']]){if(!data[k])continue;const row=db.prepare(`SELECT isActive FROM ${table} WHERE code=?`).get(data[k]);if(!row)throw Error('Sila pilih zon dan jenis rumah yang terdapat dalam katalog.');if(row.isActive!==1&&data[k]!==base?.[k])throw Error(`Sila pilih kod yang aktif: ${label} ${data[k]} tidak aktif lagi.`);}}
 export async function housingRoutes({req,res,path,user,db,json,body}){
  if(path==='/api/housing/catalog'&&req.method==='GET'){json(res,200,housingCatalog(db));return true;}
  const match=path.match(/^\/api\/housing\/(zones|types)(?:\/(\d+))?$/);if(!match)return false;

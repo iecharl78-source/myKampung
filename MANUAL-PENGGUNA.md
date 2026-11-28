@@ -165,7 +165,7 @@ Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & keb
 - No. pengenalan MyKad/pasport, nama panggilan, e-mel dan status perkahwinan. Nombor pengenalan disimpan sebagai teks supaya sifar awal kekal; ruang/sengkang dibuang dan huruf dijadikan huruf besar.
 - Pendapatan bulanan: kosong untuk belum diketahui, `0` jika tiada pendapatan. Nilai RM menerima maksimum dua tempat perpuluhan dan tidak menerima nilai negatif.
 - Status OKU: pilih Ya untuk memaparkan nombor kad, manfaat/bantuan dan nilai bantuan bulanan. Jika status bukan Ya, butiran berkaitan dikosongkan.
-- Zon, jenis rumah dan nombor rujukan rumah/peta. Pilihan katalog tidak aktif dikekalkan pada rekod lama tetapi tidak ditawarkan sebagai pilihan baharu dalam borang.
+- Zon, jenis rumah dan nombor rujukan rumah/peta. Senarai **Kod zon** dan **Kod jenis rumah** hanya memaparkan pilihan yang aktif. Lihat [Kod zon atau jenis rumah tidak aktif](#kod-zon-atau-jenis-rumah-tidak-aktif) di bawah.
 - Latitud dan longitud mesti diisi bersama-sama atau dikosongkan kedua-duanya. Julat latitud −90 hingga 90 dan longitud −180 hingga 180. Koordinat tidak ditentukan secara automatik daripada alamat.
 
 Ahli keluarga turut mempunyai medan pengenalan, nama panggilan, e-mel, status perkahwinan, pendapatan dan OKU masing-masing. Rumah/zon merujuk isi rumah ahli utama. Semakan rekod berganda kini turut membandingkan nombor pengenalan, termasuk nama berbeza dan padanan ahli utama dengan ahli keluarga. Semak identiti sebelum menggunakan pengesahan rekod berasingan.
@@ -173,6 +173,17 @@ Ahli keluarga turut mempunyai medan pengenalan, nama panggilan, e-mel, status pe
 Ahli menggunakan **Profil saya → Kemaskini → Hantar untuk kelulusan** seperti biasa. Pentadbir dapat membandingkan medan baharu dengan rekod rasmi sebelum meluluskan. Perubahan keluarga, rumah atau pendapatan daripada portal tidak terus menggantikan rekod rasmi.
 
 Laporan ahli/keluarga dan CSV menyertakan medan tambahan; laporan ahli juga mengandungi kod zon/jenis rumah, rujukan rumah dan koordinat. Penapis **Kod zon** menggunakan kod tepat dan boleh digunakan untuk laporan ahli, keluarga atau bantuan berdasarkan isi rumah. Import nombor pengenalan sebagai Text dalam Excel untuk mengekalkan sifar awal.
+
+### Kod zon atau jenis rumah tidak aktif
+
+Pentadbir boleh menyahaktifkan zon atau jenis rumah yang tidak lagi digunakan. Kod itu tidak dipadam:
+
+- **Rekod lama tidak berubah.** Penduduk yang sudah memilih kod itu kekal dengan kod tersebut. Kod itu juga masih dikira dalam laporan dan ringkasan zon, dengan status katalog **Tidak aktif**.
+- **Rekod baharu tidak boleh memilihnya.** Kod tidak aktif tidak dipaparkan dalam borang pendaftaran penduduk atau semasa menukar zon/jenis rumah rekod lain.
+- **Rekod lama masih boleh dikemas kini.** Apabila rekod lama dibuka, kod asalnya dipaparkan bertanda **(tidak aktif)** dan kekal jika disimpan tanpa diubah. Ini juga terpakai kepada permohonan kemas kini profil ahli dan pertukaran ketua isi rumah.
+- **Kod yang telah ditukar tidak boleh dipilih semula.** Jika zon/jenis rumah rekod lama ditukar kepada kod lain dan disimpan, kod tidak aktif itu tidak lagi tersenarai. Untuk menggunakannya semula, pentadbir perlu mengaktifkannya dahulu dalam **Zon & jenis rumah**.
+
+Sistem turut menyemak perkara ini semasa menyimpan. Jika kod tidak aktif dihantar untuk rekod baharu, mesej seperti *"Sila pilih kod yang aktif: Kod zon KUARTERS tidak aktif lagi."* dipaparkan dan rekod tidak disimpan.
 
 ## 16. Butang ikon dan carian yang lebih mudah
 
