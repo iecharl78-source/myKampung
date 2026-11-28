@@ -1,3 +1,4 @@
+import {staffWelfareFields} from './public/resident-fields.js';
 import {recordMemberChange} from './member-history.js';
 import { notify } from './community.js';
 import { randomBytes } from 'node:crypto';
@@ -22,7 +23,8 @@ export function initializeRegistrations(db) {
   if(!db.prepare('PRAGMA table_info(registrations)').all().some(column=>column.name==='requestedUsername'))db.exec("ALTER TABLE registrations ADD COLUMN requestedUsername TEXT NOT NULL DEFAULT ''");
 }
 export function registrationData(input,validate) {
-  const data=validate({...input,isActive:1,deactivatedAt:'',inactivityReason:''});
+  // Penilaian Asnaf/keadaan ialah tugas jawatankuasa; pemohon awam tidak boleh mengisinya.
+  const data=validate({...input,...Object.fromEntries(staffWelfareFields.map(k=>[k,''])),isActive:1,deactivatedAt:'',inactivityReason:''});
   if(!data.employmentStatus || data.household.some(person=>!person.employmentStatus))throw Error('Sila lengkapkan status pekerjaan ahli dan semua ahli keluarga.');
   return data;
 }

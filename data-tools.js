@@ -1,7 +1,7 @@
-import {residentFields,housingFields} from './public/resident-fields.js';
+import {residentFields,housingFields,welfareFields} from './public/resident-fields.js';
 import { createHash } from 'node:crypto';
 
-export const memberColumns = ['id','name','phone','birthDate','gender','occupation','address','household','createdAt','updatedAt','address1','address2','district','postcode','state','country','employmentStatus','educationLevel','studyLevel','employerName','employerAddress','employerPhone','employerAddress1','employerAddress2','employerDistrict','employerPostcode','employerState','employerCountry','isActive','deactivatedAt','inactivityReason','identityKey','householdKey',...residentFields,...housingFields];
+export const memberColumns = ['id','name','phone','birthDate','gender','occupation','address','household','createdAt','updatedAt','address1','address2','district','postcode','state','country','employmentStatus','educationLevel','studyLevel','employerName','employerAddress','employerPhone','employerAddress1','employerAddress2','employerDistrict','employerPostcode','employerState','employerCountry','isActive','deactivatedAt','inactivityReason','identityKey','householdKey',...residentFields,...housingFields,...welfareFields];
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const nameKey = value => value.normalize('NFKC').toLocaleLowerCase('ms').replace(/[^\p{L}\p{N}]/gu,'');
 export const phoneKey = value => {

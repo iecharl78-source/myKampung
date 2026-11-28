@@ -79,3 +79,33 @@ dialog .row-actions{flex-wrap:wrap}
 #dashboard .directory-head{flex-wrap:wrap}#dashboard .directory-head>div:first-child{flex:1 1 230px}#dashboard .directory-head .status-filter{flex:0 1 170px;min-width:150px}#dashboard .directory-head .search{flex:1 1 260px}
 
 .aid-acknowledgement-dialog form>label{margin:16px 0}.aid-acknowledgement-dialog .acknowledgement-error{color:#a43e32}.aid-acknowledgement-dialog .community-card{padding:16px;margin:16px 0;overflow-wrap:anywhere}
+
+/* Agihan bantuan & bantuan agensi lain */
+.external-aid{border:1px solid #dce6df;border-radius:8px;padding:12px 16px;margin:16px 0;display:flex;flex-wrap:wrap;gap:8px 20px}.external-aid legend{font-weight:600;padding:0 6px}.external-aid .check-line{margin:0}.external-aid .hint{width:100%;margin:4px 0 0}
+.family-heading>div{display:flex;gap:8px;flex-wrap:wrap}
+#campaign-dialog{width:min(1400px,97vw)}
+.campaign-info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 16px;font-size:13px}.campaign-info-grid p{margin:6px 0}.campaign-info-grid .wide{grid-column:1/-1}
+#campaign-error,#campaign-form-error,#campaign-member-error{color:#a43e32}
+#campaign-approve-form{background:#f5f9f6;border:1px solid #dce6df;border-radius:8px;padding:14px;margin:10px 0}#campaign-approve-form label{display:block;margin-bottom:10px}
+.campaign-tabs{display:flex;gap:6px;border-bottom:1px solid #dce6df;margin:18px 0 12px}.campaign-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:#5c6e62;cursor:pointer}.campaign-tabs button[aria-selected="true"]{border-bottom-color:#22654e;color:#22654e}
+.campaign-table td,.campaign-table th{font-size:12px;padding:8px 6px;vertical-align:top}.campaign-table tr.zone-group th{background:#edf4ee;color:#22654e;text-align:left;font-size:13px}
+.campaign-reason{display:block;color:#a43e32;max-width:220px}
+#campaign-print{display:none}
+@media print{body.printing-campaign>*:not(#campaign-print),body.printing-campaign dialog{display:none!important}body.printing-campaign{background:#fff;color:#000}body.printing-campaign #campaign-print{display:block!important}#campaign-print h1{font-size:16px;margin:0 0 6px}#campaign-print p{font-size:10px;margin:2px 0}#campaign-print table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px}#campaign-print th,#campaign-print td{border:1px solid #999;font-size:8px;padding:3px;overflow-wrap:anywhere;text-align:left}#campaign-print thead{display:table-header-group}#campaign-print tr{break-inside:avoid}#campaign-print tr.zone-group th{background:#eee}#campaign-print .campaign-signatures{display:flex;justify-content:space-between;margin-top:24px;font-size:10px}}
+#campaign-dialog{max-width:none}#campaign-dialog .table-wrap{overflow-x:auto}
+.external-aid .check-line,.aid-filters .check-line{flex-direction:row;align-items:center}.external-aid .check-line input{width:auto}
+@media print{html:has(body.printing-campaign),body.printing-campaign{background:#fff!important}#campaign-print table{table-layout:auto}#campaign-print b,#campaign-print small{font-size:inherit}#campaign-print th:first-child,#campaign-print td:first-child{width:24px}#campaign-print th:last-child,#campaign-print td:last-child{width:90px}}
+@media print{#campaign-print td{height:28px}}
+
+.welfare-assessment{border:1px solid #dce6df;border-radius:8px;padding:12px 16px;margin:16px 0;background:#f8fbf9}.welfare-assessment legend{font-weight:600;padding:0 6px}.checklist{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}.checklist .check-line{flex-direction:row;align-items:center;margin:0}.checklist .check-line input{width:auto}.checklist-label{font-weight:600;font-size:13px;margin:12px 0 6px}.external-aid-amount{width:100%;max-width:320px}
+
+/* Senarai katalog dalam bentuk jadual */
+.catalog-tools{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 14px}.catalog-tools label{flex:1 1 220px;max-width:360px}.catalog-tools label:last-child{flex:0 1 180px}
+.catalog-table-wrap{max-height:560px;overflow:auto;border:1px solid #e3e9e4;border-radius:8px}
+.catalog-table{width:100%;border-collapse:collapse}.catalog-table th,.catalog-table td{padding:10px 14px;text-align:left;border-bottom:1px solid #edf1ee;font-size:13px;vertical-align:middle}
+.catalog-table thead th{position:sticky;top:0;z-index:1;background:#f5f8f6;font-size:11px;letter-spacing:.06em;color:#6b7d72}
+.catalog-table tbody tr:hover{background:#f8fbf9}.catalog-table tbody tr.is-editing{background:#fff8e1}
+.catalog-table .catalog-num{width:52px;color:#8b988e}.catalog-table .catalog-code{font-weight:700;white-space:nowrap}.catalog-table .catalog-amount{text-align:right;white-space:nowrap}.catalog-table .catalog-action{width:1%;white-space:nowrap;text-align:right}
+.status-pill[data-state="inactive"]{background:#eef1ee;color:#7a857e}
+@media (max-width:640px){.catalog-table th,.catalog-table td{padding:8px}.catalog-table .catalog-num{display:none}}
+#khairat-types-list,#housing-providers-unmatched .catalog-table-wrap{margin-top:16px}

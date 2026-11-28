@@ -3,7 +3,7 @@ import {approvedDeath} from './deaths.js';
 import {withAudit,verifyPassword} from './accounts.js';
 import {notify} from './community.js';
 import {memberDetailFields} from './public/member-details.js';
-import {residentFields} from './public/resident-fields.js';
+import {residentFields,welfareFields} from './public/resident-fields.js';
 import {normalizeFamilyResidence} from './public/family-residence.js';
 import {duplicateMatches,digest} from './data-tools.js';
 import {todayInMalaysia} from './public/age.js';
@@ -26,7 +26,7 @@ function compose(member,input,validate){
  const remaining=[oldFamily,...member.household.filter(p=>p.personKey!==selected.personKey)];
  const map=new Map();for(const r of input.relationships){if(!r||typeof r.personKey!=='string'||map.has(r.personKey)||!relationships.includes(r.relationship))throw Error('Sila semak hubungan setiap ahli keluarga dengan ketua baharu.');map.set(r.personKey,r.relationship);}
  if(map.size!==remaining.length||remaining.some(p=>!map.has(p.personKey)))throw Error('Sila lengkapkan hubungan bagi ketua lama dan semua ahli keluarga yang kekal.');
- const clean={...member,...Object.fromEntries(memberDetailFields.map(k=>[k,''])),...Object.fromEntries(residentFields.map(k=>[k,selected[k]||''])),...Object.fromEntries(['zoneCode','housingTypeCode','houseReference','latitude','longitude'].map(k=>[k,member[k]||''])),name:selected.name,phone:input.newPhone,gender:input.newGender||'',birthDate:selected.birthDate,employmentStatus:selected.employmentStatus,educationLevel:selected.educationLevel||'',studyLevel:selected.studyLevel||'',occupation:'',household:remaining.map(p=>({...p,relationship:map.get(p.personKey)}))};
+ const clean={...member,...Object.fromEntries(memberDetailFields.map(k=>[k,''])),...Object.fromEntries(residentFields.map(k=>[k,selected[k]||''])),...Object.fromEntries(['zoneCode','housingTypeCode','houseReference','latitude','longitude',...welfareFields].map(k=>[k,member[k]||''])),name:selected.name,phone:input.newPhone,gender:input.newGender||'',birthDate:selected.birthDate,employmentStatus:selected.employmentStatus,educationLevel:selected.educationLevel||'',studyLevel:selected.studyLevel||'',occupation:'',household:remaining.map(p=>({...p,relationship:map.get(p.personKey)}))};
  return validate(clean,{housingBase:member});
 }
 function view(row,user){const {proposal,beforeSnapshot,oldIdentityKey,candidateKey,...rest}=row;return {...rest,proposal:JSON.parse(proposal),...(user.role==='admin'?{beforeSnapshot:JSON.parse(beforeSnapshot)}:{})};}

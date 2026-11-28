@@ -2,10 +2,20 @@ import {acknowledgementSummary} from './aid-acknowledgements.js';
 import { todayInMalaysia } from './public/age.js';
 import { withAudit } from './accounts.js';
 import { digest } from './data-tools.js';
+import { checkProvider } from './housing.js';
 
 export const aidColumns=['id','memberId','recipientKind','recipientName','recipientBirthDate','title','category','provider','receivedDate','amountCents','quantity','unit','notes','createdAt','updatedAt','aidTypeId'];
-export const aidTypeColumns=['id','title','category','provider','description','isActive','createdAt','updatedAt'];
+export const aidTypeColumns=['id','title','category','provider','description','isActive','createdAt','updatedAt','distributionType','selectionRule','maxRecipients'];
 export const aidCategories=['Bantuan tunai','Makanan','Pendidikan','Kesihatan','Perumahan','Lain-lain'];
+export const distributionTypes=['Sekali (one-off)','Bulanan','Tahunan','Lain-lain'];
+// Ketat: Asnaf sahaja · Sederhana: Asnaf atau perlu semakan · Umum: semua isi rumah aktif.
+export const selectionRules=['Ketat','Sederhana','Umum'];
+export function maxRecipientsValue(value) {
+  if(value===null || value===undefined || value==='') return null;
+  const number=typeof value==='string' && /^\d{1,6}$/.test(value.trim()) ? Number(value) : value;
+  if(!Number.isSafeInteger(number) || number<1 || number>100000) throw Error('Sila isi max jumlah penerima antara 1 hingga 100,000 atau kosongkan.');
+  return number;
+}
 export function initializeAid(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS aid_types (id INTEGER PRIMARY KEY,title TEXT NOT NULL,category TEXT NOT NULL,provider TEXT NOT NULL,description TEXT NOT NULL,isActive INTEGER NOT NULL DEFAULT 1 CHECK(isActive IN (0,1)),createdAt TEXT NOT NULL,updatedAt TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS aid_records (
@@ -27,6 +37,10 @@ export function initializeAid(db) {
       db.exec('COMMIT');
     } catch(error) {db.exec('ROLLBACK');throw error;}
   }
+  const typeColumns=new Set(db.prepare('PRAGMA table_info(aid_types)').all().map(column=>column.name));
+  if(!typeColumns.has('distributionType')) db.exec("ALTER TABLE aid_types ADD COLUMN distributionType TEXT NOT NULL DEFAULT ''");
+  if(!typeColumns.has('selectionRule')) db.exec("ALTER TABLE aid_types ADD COLUMN selectionRule TEXT NOT NULL DEFAULT 'Umum'");
+  if(!typeColumns.has('maxRecipients')) db.exec('ALTER TABLE aid_types ADD COLUMN maxRecipients INTEGER');
 }
 function text(value,max=200) {
   if(typeof value!=='string' || value.length>max) throw Error('Maklumat bantuan tidak sah atau terlalu panjang.');
@@ -71,7 +85,10 @@ export function validateAid(input,member,previous,historical=false) {
 export function validateAidType(input) {
   const title=text(input.title),category=text(input.category,50),provider=text(input.provider || ''),description=text(input.description || '',1000);
   if(!title || !aidCategories.includes(category) || ![0,1].includes(input.isActive??1)) throw Error('Sila lengkapkan nama, kategori dan status jenis bantuan yang sah.');
-  return {title,category,provider,description,isActive:input.isActive??1};
+  const distributionType=text(input.distributionType ?? '',50),selectionRule=text(input.selectionRule || 'Umum',20);
+  if(distributionType && !distributionTypes.includes(distributionType)) throw Error('Sila pilih jenis agihan yang sah.');
+  if(!selectionRules.includes(selectionRule)) throw Error('Sila pilih syarat pemilihan Ketat, Sederhana atau Umum.');
+  return {title,category,provider,description,isActive:input.isActive??1,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients)};
 }
 export function readAidTypes(input) {
   if(input.version<3) return [];
@@ -108,10 +125,11 @@ export async function aidRoutes({req,res,path,user,db,json,body,safetySnapshot})
       const input=await body(req),record=validateAidType(input),previous=match?db.prepare('SELECT * FROM aid_types WHERE id=?').get(Number(match[1])):null;
       if(match && !previous) {json(res,404,{error:'Jenis bantuan tidak ditemui.'});return true;}
       if(previous && previous.updatedAt!==input.expectedUpdatedAt) {json(res,409,{error:'Jenis bantuan telah berubah. Muat semula senarai.'});return true;}
+      if(record.provider) checkProvider(db,record.provider,[previous?.provider]);
       const duplicate=db.prepare('SELECT id FROM aid_types WHERE lower(trim(title))=lower(?) AND lower(trim(provider))=lower(?) AND id!=?').get(record.title,record.provider,previous?.id || -1);
       if(duplicate) {json(res,409,{error:'Jenis bantuan dan pemberi yang sama telah didaftarkan.'});return true;}
       const now=new Date().toISOString();
-      const result=withAudit(db,user,previous?'Kemas kini jenis bantuan':'Tambah jenis bantuan','jenis_bantuan',previous?.id??null,()=>previous?db.prepare('UPDATE aid_types SET title=?,category=?,provider=?,description=?,isActive=?,updatedAt=? WHERE id=?').run(record.title,record.category,record.provider,record.description,record.isActive,now,previous.id):db.prepare('INSERT INTO aid_types (title,category,provider,description,isActive,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?)').run(record.title,record.category,record.provider,record.description,record.isActive,now,now));
+      const result=withAudit(db,user,previous?'Kemas kini jenis bantuan':'Tambah jenis bantuan','jenis_bantuan',previous?.id??null,()=>previous?db.prepare('UPDATE aid_types SET title=?,category=?,provider=?,description=?,isActive=?,distributionType=?,selectionRule=?,maxRecipients=?,updatedAt=? WHERE id=?').run(record.title,record.category,record.provider,record.description,record.isActive,record.distributionType,record.selectionRule,record.maxRecipients,now,previous.id):db.prepare('INSERT INTO aid_types (title,category,provider,description,isActive,distributionType,selectionRule,maxRecipients,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?)').run(record.title,record.category,record.provider,record.description,record.isActive,record.distributionType,record.selectionRule,record.maxRecipients,now,now));
       json(res,previous?200:201,{id:previous?.id || Number(result.lastInsertRowid)});return true;
     }
     json(res,404,{error:'Halaman tidak ditemui.'});return true;

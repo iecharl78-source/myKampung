@@ -60,7 +60,7 @@ Pemulihan penuh dibuat ke folder baharu yang belum wujud menggunakan `node scrip
 
 ## Fasa pertama profil dan isi rumah
 
-Profil ahli/keluarga menyokong nombor pengenalan, nama panggilan, e-mel, perkahwinan, pendapatan serta OKU. Isi rumah mempunyai zon, jenis rumah, nombor rujukan dan koordinat. Pentadbir mengurus katalog melalui **Zon & jenis rumah**. Medan baharu turut melalui semakan pentadbir untuk perubahan Ahli, laporan/CSV dan sandaran versi 7. Migrasi mengekalkan rekod lama; [STRUKTUR-DATA.md](STRUKTUR-DATA.md) menerangkan jadual bermakna dan keserasian API sedia ada.
+Profil ahli/keluarga menyokong nombor pengenalan, nama panggilan, e-mel, perkahwinan, pendapatan serta OKU. Isi rumah mempunyai zon, jenis rumah, nombor rujukan dan koordinat. Pentadbir mengurus katalog zon, jenis rumah, keadaan isi rumah dan pemberi bantuan melalui **Katalog komuniti**. Medan baharu turut melalui semakan pentadbir untuk perubahan Ahli, laporan/CSV dan sandaran versi 7. Migrasi mengekalkan rekod lama; [STRUKTUR-DATA.md](STRUKTUR-DATA.md) menerangkan jadual bermakna dan keserasian API sedia ada.
 
 Ahli keluarga mempunyai pilihan tinggal bersama ahli utama atau alamat berasingan. Jika tidak tinggal bersama, Alamat 1 dan negara wajib; status/alamat turut melalui kelulusan portal, laporan keluarga serta sandaran JSON versi 7. Rekod lama kekal belum diisi sehingga disemak.
 
@@ -109,13 +109,13 @@ Rekod kematian menyokong lampiran **permit kubur** berasingan daripada sijil kem
 
 Rekod baharu memerlukan nama pelapor sebenar dan hubungannya dengan si mati. Akaun penghantar dipaparkan berasingan sebagai jejak sistem. Pentadbir boleh melengkapkan/membetulkan pelapor pada rekod menunggu atau diluluskan; rekod lama tidak diisi secara andaian. Rujuk [MANUAL-PENGGUNA.md](MANUAL-PENGGUNA.md). Klien API boleh menghantar `reporterPersonKey` untuk memilih individu yang masih layak dalam isi rumah; nama diperoleh daripada rekod semasa. Bagi pelapor luar, hantar `reporterPersonKey` kosong dan `reporterName`. `reporterRelationship` wajib untuk kedua-dua pilihan. Dropdown pelapor dan hubungan tersedia pada rekod baharu serta pembetulan pentadbir; nilai sejarah dikekalkan.
 
-## Label Acc Asnaf dan had fleksibel
+## Status Asnaf dan panduan had pendapatan
 
-Pentadbir menetapkan had pendapatan per kapita melalui **Tetapan sistem**, lalai RM350.00. Senarai ahli memaparkan Acc Asnaf apabila jumlah pendapatan ahli utama/keluarga hidup yang tinggal bersama dibahagi bilangan mereka kurang daripada had. Pendapatan kosong atau kediaman belum diketahui memerlukan semakan. Had baharu digunakan pada pengiraan senarai terkini tanpa mula semula pelayan. Rujuk [PANDUAN-ASNAF.md](PANDUAN-ASNAF.md) untuk formula, contoh, data tidak lengkap dan sandaran.
+Status Asnaf (Disahkan, Siasat, Bukan asnaf, Belum dinilai) ialah penilaian jawatankuasa pada profil isi rumah, beserta golongan asnaf dan keadaan isi rumah. Pentadbir menetapkan had pendapatan per kapita melalui **Tetapan sistem**, lalai RM350.00, sebagai **panduan** sahaja: senarai ahli memaparkan Bawah had apabila jumlah pendapatan ahli utama/keluarga hidup yang tinggal bersama dibahagi bilangan mereka kurang daripada had. Pendapatan kosong atau kediaman belum diketahui memerlukan semakan. Had baharu digunakan pada pengiraan senarai terkini tanpa mula semula pelayan. Rujuk [PANDUAN-ASNAF.md](PANDUAN-ASNAF.md) untuk formula, contoh, data tidak lengkap dan sandaran.
 
 ## Penapis dan laporan Asnaf
 
-Senarai ahli menyediakan penapis Status Asnaf. Pentadbir boleh menjana **Laporan → Semakan Asnaf**, menapis status/zon/negeri/daerah, mencetak dan mengeksport CSV menggunakan formula serta had semasa. Laporan menyatakan purata, bilangan penghuni, had dan sebab rekod belum lengkap. Jika had berubah selepas pratonton, jana semula sebelum eksport. Lihat [PANDUAN-ASNAF.md](PANDUAN-ASNAF.md).
+Senarai ahli menyediakan penapis Status Asnaf. Pentadbir boleh menjana **Laporan → Semakan Asnaf**, menapis status/zon/negeri/daerah, mencetak dan mengeksport CSV. Penapis dan laporan mengikut status penilaian jawatankuasa; laporan juga menyatakan golongan, keadaan, panduan had, purata, bilangan penghuni dan sebab rekod belum lengkap. Jika had berubah selepas pratonton, jana semula sebelum eksport. Lihat [PANDUAN-ASNAF.md](PANDUAN-ASNAF.md).
 
 ## Pengakuan penerimaan bantuan
 

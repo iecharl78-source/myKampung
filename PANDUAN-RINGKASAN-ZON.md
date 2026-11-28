@@ -4,11 +4,11 @@ Pentadbir membuka **Papan pemuka → Ringkasan komuniti mengikut zon**, atau **L
 
 ## Maklumat yang dipaparkan
 
-Setiap zon menunjukkan bilangan isi rumah, penghuni hidup yang diketahui tinggal bersama, individu dengan status kediaman belum diketahui, bilangan isi rumah bagi setiap status Asnaf, bilangan rekod bantuan, isi rumah yang mempunyai bantuan dan jumlah nilai RM bantuan. Had Asnaf yang digunakan turut dipaparkan.
+Setiap zon menunjukkan bilangan isi rumah, penghuni hidup yang diketahui tinggal bersama, individu dengan status kediaman belum diketahui, bilangan isi rumah bagi setiap status Asnaf (Disahkan, Dalam siasatan, Bukan asnaf, Belum dinilai), bilangan rekod bantuan, isi rumah yang mempunyai bantuan dan jumlah nilai RM bantuan.
 
 - Satu rekod ahli utama mewakili satu isi rumah. Status aktif/tidak aktif merujuk kepada isi rumah tersebut.
 - Penghuni hidup merangkumi ahli utama dan keluarga dengan **Tinggal bersama = Ya**, selepas pengecualian individu yang mempunyai rekod kematian diluluskan. Keluarga tinggal berasingan dikecualikan. Penghuni yang diketahui bukan anggaran bagi individu yang kediamannya belum diketahui.
-- Formula Asnaf sama seperti senarai ahli dan Laporan Asnaf. Pendapatan kosong, kediaman belum diketahui atau rekod keluarga tidak lengkap menyebabkan isi rumah dikira dalam **Asnaf perlu semakan**. Laporan zon tidak mendedahkan pendapatan individu.
+- Status Asnaf ialah penilaian jawatankuasa pada profil isi rumah, sama seperti senarai ahli dan Laporan Asnaf. Isi rumah yang belum dinilai dikira dalam **Belum dinilai**. Had pendapatan per kapita tidak mempengaruhi ringkasan zon. Laporan zon tidak mendedahkan pendapatan individu.
 - Bilangan isi rumah dengan bantuan dikira sekali bagi setiap isi rumah dalam zon, walaupun terdapat beberapa bantuan. Setiap rekod bantuan tetap dikira dan jumlah nilai tunai dijumlahkan dalam RM. Kuantiti barang berlainan unit tidak digabungkan.
 
 Laporan ialah ringkasan berdasarkan rekod rasmi semasa. Nama, telefon, nombor pengenalan, alamat dan lampiran individu tidak dimasukkan. Potensi rekod penduduk berganda boleh disemak melalui Kualiti data sebelum menggunakan jumlah ini bagi pembentangan.
@@ -33,6 +33,6 @@ Ringkasan jumlah di atas jadual merujuk kepada kumpulan zon yang dipaparkan sele
 
 Pilih **Cetak / Simpan PDF** atau **Muat turun CSV**. Paparan/cetakan menggunakan maksimum 500 baris pertama; CSV membawa semua kumpulan sepadan. Masa dijana dipaparkan dalam waktu Malaysia. Had Asnaf disertakan pada setiap baris CSV.
 
-Eksport daripada pratonton diperiksa semula terhadap hasil ringkasan dan had Asnaf. Jika ringkasan atau had berubah, sistem meminta **Jana laporan semula** supaya pengguna boleh menyemak nilai terkini sebelum eksport. Perubahan katalog zon yang mengubah paparan turut menyebabkan eksport pratonton lama ditolak.
+Eksport daripada pratonton diperiksa semula terhadap hasil ringkasan. Jika ringkasan berubah (contohnya status Asnaf isi rumah dikemas kini), sistem meminta **Jana laporan semula** supaya pengguna boleh menyemak nilai terkini sebelum eksport. Perubahan katalog zon yang mengubah paparan turut menyebabkan eksport pratonton lama ditolak.
 
 Laporan terhad kepada Pentadbir; melihat dan mengeksport direkodkan dalam sejarah tindakan. Fungsi ini tidak mengubah zon, profil, keputusan bantuan atau tetapan Asnaf. Tiada migrasi baharu atau pengaktifan 2FA diperlukan.

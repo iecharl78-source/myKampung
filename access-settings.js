@@ -6,7 +6,7 @@ export function initializeAccessSettings(db){db.exec('CREATE TABLE IF NOT EXISTS
 export function memberModules(db,user){if(user.role==='admin')return {...defaults(),...defaults(staffModuleLabels)};const staff=user.role==='petugas',labels=staff?staffModuleLabels:memberModuleLabels,table=staff?'staff_module_access':'member_module_access';return {...defaults(labels),...JSON.parse(db.prepare(`SELECT settings FROM ${table} WHERE id=1`).get().settings)};}
 export function moduleForPath(path){
  if(/^\/api\/members(\/|$)/.test(path))return 'members';
- if(/^\/api\/(aid|aid-types|aid-counts)(\/|$)/.test(path))return 'aid';
+ if(/^\/api\/(aid|aid-types|aid-counts|aid-campaigns)(\/|$)/.test(path))return 'aid';
  if(/^\/api\/(portal\/(profile|aid)(\/|$)|(?:aid-requests|profile-requests)(\/|$))/.test(path))return 'profile';
  if(/^\/api\/(announcements|events)(\/|$)/.test(path))return 'community';
  if(/^\/api\/questions(\/|$)/.test(path))return 'questions';

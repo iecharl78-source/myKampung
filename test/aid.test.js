@@ -56,6 +56,8 @@ test('Bantuan: peranan, pendua, sejarah keluarga, sandaran, transaksi dan pemuli
     await req('/api/users','POST',{username:'aidstaff',fullName:'Petugas Bantuan',role:'petugas',password});
     response=await req('/api/login','POST',{username:'aidstaff',password});const staff=response.headers.get('set-cookie').split(';')[0];
     assert.equal((await req('/api/aid-types','POST',{title:'Bantuan Staff',category:'Makanan'},staff)).status,403);
+    assert.equal((await req('/api/aid-types','POST',{title:'Bakul Katalog',category:'Makanan',provider:'Agensi Ujian'})).status,400,'pemberi mesti daripada katalog');
+    assert.equal((await req('/api/housing/providers','POST',{code:'AGENSI',name:'Agensi Ujian',isActive:1})).status,201);
     response=await req('/api/aid-types','POST',{title:'Bakul Katalog',category:'Makanan',provider:'Agensi Ujian',description:'Ujian',isActive:1});assert.equal(response.status,201);const typeId=(await response.json()).id;
     assert.equal((await req('/api/aid-types','POST',{title:'Bakul Katalog',category:'Makanan',provider:'Agensi Ujian'})).status,409);
     aid.aidTypeId=typeId;aid.title='Bakul Katalog';

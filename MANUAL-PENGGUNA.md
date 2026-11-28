@@ -106,6 +106,51 @@ Semua semakan ini terhad kepada Pentadbir. Amaran pendua memerlukan semakan sebe
 
 Ini merekodkan **bantuan yang telah diterima**, bukan permohonan untuk mendapatkan bantuan baharu. Jika maklumat keluarga baharu masih menunggu kelulusan, tunggu kelulusan sebelum memilih keluarga itu sebagai penerima rasmi.
 
+### Katalog pemberi bantuan
+
+Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti → Pemberi bantuan** (Pentadbir). Setiap pemberi mempunyai kod (contoh: `MADA`), nama penuh (contoh: *Lembaga Kemajuan Pertanian Muda (MADA)*) dan status. Katalog dimulakan dengan JKM, e-Kasih, Zakat, Khairat, MADA, KPKM dan Lain-lain; tambah atau nyahaktif mengikut keperluan kampung.
+
+| Tempat | Cara pemberi dipilih |
+|---|---|
+| **Jenis bantuan** dan **agihan** | Dropdown daripada katalog. Pemberi di luar katalog ditolak. |
+| **Rekod bantuan** (staf) dan **permohonan bantuan ahli** di portal | Cadangan daripada katalog semasa menaip. Nama lain masih boleh ditaip untuk pemberi yang belum disenaraikan. |
+| **Bantuan agensi lain** pada profil isi rumah | Kotak semak daripada katalog. |
+
+- **Menukar nama pemberi** turut mengemas kini jenis bantuan dan agihan berstatus Draf yang menggunakan nama lama. Rekod bantuan yang sudah direkod kekal dengan nama asal sebagai sejarah.
+- **Nyahaktif** pemberi yang tidak digunakan lagi. Ia tidak lagi ditawarkan untuk pilihan baharu, tetapi kekal pada rekod lama.
+- **Nama pemberi lama yang belum dipadankan:** bahagian di bawah senarai pemberi memaparkan nama yang ditaip dalam jenis bantuan, agihan atau rekod bantuan tetapi belum ada dalam katalog, bersama bilangan rekod. Tekan **Tambah ke katalog** untuk mengisi borang (kod dicadangkan daripada huruf awal nama), semak kod dan simpan. Jenis bantuan lama yang pemberinya belum dipadankan dipaparkan sebagai *(nama lama)* semasa disunting.
+
+### Tetapan agihan pada jenis bantuan
+
+Borang jenis bantuan (Pentadbir) mempunyai tiga medan tambahan. Nilainya menjadi nilai lalai apabila agihan baharu dicipta, dan boleh diubah pada agihan itu sendiri:
+
+| Medan | Pilihan |
+|---|---|
+| **Jenis agihan** | Sekali (one-off), Bulanan, Tahunan atau Lain-lain |
+| **Syarat pemilihan** | **Ketat**: Status Asnaf **Disahkan** sahaja, untuk bantuan yang mesti ikut hukum (contoh: beras fidyah, zakat). **Sederhana**: Disahkan atau **Siasat**. **Umum**: semua isi rumah aktif. |
+| **Max jumlah penerima** | Had bilangan isi rumah dalam satu agihan. Kosongkan jika tiada had. |
+
+Syarat pemilihan berdasarkan **Status Asnaf (penilaian)** yang diisi jawatankuasa pada profil isi rumah. Lihat [Penilaian kebajikan isi rumah](#penilaian-kebajikan-isi-rumah). Kiraan had pendapatan per kapita dalam **Tetapan** hanya dipaparkan sebagai panduan dan tidak menentukan kelayakan agihan.
+
+### Agihan dan senarai penerima
+
+Bahagian **Bantuan → Agihan & senarai penerima** digunakan untuk agihan berjadual seperti Foodbank: pilih penerima, dapatkan kelulusan JK, kemudian rekod siapa yang telah menerima. Bahagian ini tersedia untuk Pentadbir dan Petugas yang mempunyai akses modul **Bantuan** serta **Ahli & keluarga**.
+
+1. **Cipta agihan.** Tekan **＋ Agihan baharu** dan pilih jenis bantuan. Syarat, had penerima dan pemberi diisi daripada jenis bantuan. Isi nama agihan, tempoh (contoh: 1 minggu), zon jika agihan pusingan mengikut zon, lokasi (contoh: masjid) dan nilai RM atau kuantiti setiap penerima (contoh: 1 pek).
+2. **Pilih penerima (status Draf).** Ada dua cara:
+   - **Dari agihan:** buka agihan → tab **Pilih penerima**. Senarai isi rumah aktif dikumpulkan mengikut zon dengan lajur Ketua keluarga, No KP, No HP, Umur, Pekerjaan, Pendapatan isi rumah, Per kapita (dengan panduan had: Bawah had / Atas had / Belum lengkap), Bil anak sekolah, Status Asnaf beserta golongan, Keadaan (contoh: IT, SU), OKU, Bantuan agensi lain beserta jumlah sebulan, Bil terima bantuan dan Tarikh akhir terima. Tapis mengikut carian, zon, **Keadaan**, **Layak sahaja** dan **Belum dipilih sahaja**, kemudian tekan **Tambah**.
+   - **Dari profil:** buka profil ahli → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
+
+   Sistem menolak isi rumah yang tidak memenuhi syarat pemilihan, berada di luar zon agihan, tidak aktif atau melebihi had penerima. Sebab penolakan dipaparkan pada baris calon.
+3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
+4. **Luluskan (Pentadbir).** Tekan **Luluskan (JK)** dan isi catatan kelulusan, contohnya tarikh mesyuarat. Nama pelulus dan tarikh direkodkan. Jika senarai perlu diubah, gunakan **Kembalikan ke Draf**.
+5. **Rekod penerimaan.** Selepas lulus, tanda penerima yang hadir, pilih tarikh diterima dan tekan **Rekod penerimaan bagi yang ditanda**. Setiap penerimaan menjadi rekod bantuan diterima biasa (penerima: isi rumah) dan dipaparkan dalam senarai bantuan, profil ahli, laporan dan pengakuan penerimaan.
+6. **Tandakan selesai (Pentadbir)** apabila tempoh agihan tamat. Agihan yang belum merekod sebarang penerimaan boleh **Dibatalkan**. Senarai penerima kekal untuk rujukan.
+
+Semua tindakan agihan direkodkan dalam sejarah tindakan. Ahli yang berada dalam senarai agihan tidak boleh dipadam; gunakan Nyahaktif.
+
+> **Sandaran:** selepas agihan pertama dicipta, pemulihan **Sandaran rekod JSON** disekat supaya senarai penerima dan kelulusan JK tidak hilang. Gunakan **Sandaran penuh sistem** (SQLite), seperti untuk pengakuan penerimaan bantuan.
+
 ## 9. Aktiviti dan hebahan
 
 Pentadbir/Petugas membuka **Aktiviti & hebahan** untuk mencipta pengumuman atau aktiviti dengan tarikh/masa, lokasi dan keterangan. Pilih Draf jika belum mahu dipaparkan kepada ahli. Edit siaran untuk mengubah maklumat atau menariknya daripada paparan. Pilihan beritahu semula boleh digunakan bagi perubahan siaran sedia ada.
@@ -158,7 +203,7 @@ Jika tidak boleh membuka sistem tempatan, pastikan pelayan Node.js masih berjala
 
 ## 15. Fasa pertama: pengenalan, kebajikan, rumah dan zon
 
-Pentadbir membuka **Zon & jenis rumah** untuk mencipta katalog komuniti. Pilih tab **Zon komuniti** atau **Jenis rumah**; setiap tab mempunyai borang tambah/kemas kini dan senarai rekod sendiri. Isi kod unik dalam kategori tersebut (contoh `ZON_A` untuk zon atau `TERES` untuk jenis rumah), nama dan status. Kod menggunakan huruf besar/nombor/garis bawah/sengkang. Nama/status boleh dikemas kini; kod kekal selepas dicipta. Nyahaktif pilihan yang tidak digunakan. Katalog bermula kosong supaya pentadbir boleh menggunakan zon dan jenis rumah sebenar komuniti, tanpa data contoh dimasukkan secara automatik. Pertukaran tab mengekalkan draf borang masing-masing; butang Simpan hanya menyimpan kategori tab tersebut. **Batal suntingan** mengosongkan borang tab berkenaan. Tab juga boleh ditukar menggunakan kekunci anak panah, Home dan End.
+Pentadbir membuka **Katalog komuniti** untuk mencipta katalog komuniti. Pilih tab **Zon komuniti**, **Jenis rumah**, **Keadaan isi rumah** atau **Pemberi bantuan**; setiap tab mempunyai borang tambah/kemas kini dan senarai rekod sendiri. Isi kod unik dalam kategori tersebut (contoh `ZON_A` untuk zon atau `TERES` untuk jenis rumah), nama dan status. Kod menggunakan huruf besar/nombor/garis bawah/sengkang. Nama/status boleh dikemas kini; kod kekal selepas dicipta. Nyahaktif pilihan yang tidak digunakan. Katalog bermula kosong supaya pentadbir boleh menggunakan zon dan jenis rumah sebenar komuniti, tanpa data contoh dimasukkan secara automatik. Pertukaran tab mengekalkan draf borang masing-masing; butang Simpan hanya menyimpan kategori tab tersebut. **Batal suntingan** mengosongkan borang tab berkenaan. Tab juga boleh ditukar menggunakan kekunci anak panah, Home dan End.
 
 Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & kebajikan** dan **Maklumat rumah & zon**, sebelum bahagian pekerjaan/majikan. Medan tambahan adalah pilihan supaya rekod lama boleh dilengkapkan secara berperingkat:
 
@@ -166,6 +211,7 @@ Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & keb
 - Pendapatan bulanan: kosong untuk belum diketahui, `0` jika tiada pendapatan. Nilai RM menerima maksimum dua tempat perpuluhan dan tidak menerima nilai negatif.
 - Status OKU: pilih Ya untuk memaparkan nombor kad, manfaat/bantuan dan nilai bantuan bulanan. Jika status bukan Ya, butiran berkaitan dikosongkan.
 - Zon, jenis rumah dan nombor rujukan rumah/peta. Senarai **Kod zon** dan **Kod jenis rumah** hanya memaparkan pilihan yang aktif. Lihat [Kod zon atau jenis rumah tidak aktif](#kod-zon-atau-jenis-rumah-tidak-aktif) di bawah.
+- **Bantuan agensi lain yang diterima isi rumah:** tandakan agensi daripada [katalog pemberi bantuan](#katalog-pemberi-bantuan) (contoh: JKM, Zakat, MADA) jika isi rumah menerima bantuan berkala daripada agensi tersebut, dan isi **Jumlah bantuan agensi bulanan (RM)**. Satu isi rumah boleh menerima lebih daripada satu (contoh: RM500 Zakat dan RM500 JKM = RM1000). Medan ini boleh diisi oleh pemohon sendiri.
 - Latitud dan longitud mesti diisi bersama-sama atau dikosongkan kedua-duanya. Julat latitud −90 hingga 90 dan longitud −180 hingga 180. Koordinat tidak ditentukan secara automatik daripada alamat.
 
 Ahli keluarga turut mempunyai medan pengenalan, nama panggilan, e-mel, status perkahwinan, pendapatan dan OKU masing-masing. Rumah/zon merujuk isi rumah ahli utama. Semakan rekod berganda kini turut membandingkan nombor pengenalan, termasuk nama berbeza dan padanan ahli utama dengan ahli keluarga. Semak identiti sebelum menggunakan pengesahan rekod berasingan.
@@ -174,14 +220,27 @@ Ahli menggunakan **Profil saya → Kemaskini → Hantar untuk kelulusan** sepert
 
 Laporan ahli/keluarga dan CSV menyertakan medan tambahan; laporan ahli juga mengandungi kod zon/jenis rumah, rujukan rumah dan koordinat. Penapis **Kod zon** menggunakan kod tepat dan boleh digunakan untuk laporan ahli, keluarga atau bantuan berdasarkan isi rumah. Import nombor pengenalan sebagai Text dalam Excel untuk mengekalkan sifar awal.
 
+### Penilaian kebajikan isi rumah
+
+Borang ahli Pentadbir/Petugas mempunyai bahagian **Penilaian kebajikan (diisi Pentadbir/Petugas)**. Bahagian ini **tidak dipaparkan** dalam portal ahli dan borang pendaftaran awam. Jika ahli menghantar kemas kini profil, nilai rasmi jawatankuasa dikekalkan semasa kelulusan.
+
+- **Status Asnaf:** Belum dinilai, **Disahkan**, **Siasat** (masih disiasat) atau **Bukan asnaf**. Status ini digunakan oleh penapis Status Asnaf dalam senarai ahli, Laporan Semakan Asnaf, Ringkasan zon dan syarat pemilihan agihan. Kiraan had pendapatan per kapita hanya dipaparkan sebagai panduan (lihat [Panduan Asnaf](PANDUAN-ASNAF.md)).
+- **Golongan asnaf:** pilih satu atau lebih daripada 8 golongan: Fakir, Miskin, Amil, Muallaf, Riqab, Gharimin, Fisabilillah dan Ibnu sabil. Dipaparkan hanya apabila status Disahkan atau Siasat.
+- **Keadaan isi rumah:** keadaan semasa untuk membantu pemilihan penerima, contohnya IT (ibu tunggal), SU (susah), OKU, SATUA (sakit tua), BT (bapa tunggal), SA (sakit) dan POSKRO (penjaga sakit kronik). Tanda lebih daripada satu jika perlu; contohnya ibu tunggal yang susah ditanda **IT** dan **SU**.
+
+Senarai keadaan diurus Pentadbir di **Katalog komuniti → Keadaan isi rumah**. Tujuh kod di atas disediakan semasa naik taraf. Tambah kod baharu atau nyahaktif kod yang tidak digunakan; kod tidak aktif kekal pada rekod lama, sama seperti zon.
+
+Penilaian ini, bersama zon dan bantuan agensi, dibawa kepada ketua baharu semasa pertukaran ketua isi rumah. Semak semula selepas pertukaran.
+
 ### Kod zon atau jenis rumah tidak aktif
 
 Pentadbir boleh menyahaktifkan zon atau jenis rumah yang tidak lagi digunakan. Kod itu tidak dipadam:
 
 - **Rekod lama tidak berubah.** Penduduk yang sudah memilih kod itu kekal dengan kod tersebut. Kod itu juga masih dikira dalam laporan dan ringkasan zon, dengan status katalog **Tidak aktif**.
-- **Rekod baharu tidak boleh memilihnya.** Kod tidak aktif tidak dipaparkan dalam borang pendaftaran penduduk atau semasa menukar zon/jenis rumah rekod lain.
+- **Rekod baharu tidak boleh memilihnya.** Kod tidak aktif tidak dipaparkan dalam borang daftar ahli, borang pendaftaran awam (`/daftar`) atau semasa menukar zon/jenis rumah rekod lain.
 - **Rekod lama masih boleh dikemas kini.** Apabila rekod lama dibuka, kod asalnya dipaparkan bertanda **(tidak aktif)** dan kekal jika disimpan tanpa diubah. Ini juga terpakai kepada permohonan kemas kini profil ahli dan pertukaran ketua isi rumah.
-- **Kod yang telah ditukar tidak boleh dipilih semula.** Jika zon/jenis rumah rekod lama ditukar kepada kod lain dan disimpan, kod tidak aktif itu tidak lagi tersenarai. Untuk menggunakannya semula, pentadbir perlu mengaktifkannya dahulu dalam **Zon & jenis rumah**.
+- **Kod yang telah ditukar tidak boleh dipilih semula.** Jika zon/jenis rumah rekod lama ditukar kepada kod lain dan disimpan, kod tidak aktif itu tidak lagi tersenarai. Untuk menggunakannya semula, pentadbir perlu mengaktifkannya dahulu dalam **Katalog komuniti**.
+- **Permohonan pendaftaran yang masih menunggu** tetap boleh diluluskan jika kod yang dipilih pemohon dinyahaktifkan selepas borang dihantar.
 
 Sistem turut menyemak perkara ini semasa menyimpan. Jika kod tidak aktif dihantar untuk rekod baharu, mesej seperti *"Sila pilih kod yang aktif: Kod zon KUARTERS tidak aktif lagi."* dipaparkan dan rekod tidak disimpan.
 
@@ -312,12 +371,11 @@ Menu disusun dalam lima kumpulan:
 | Komuniti & Kebajikan | Ahli & isi rumah, Bantuan, Khairat kematian |
 | Permohonan & Kelulusan | Permohonan ahli, Semakan perubahan, Pertukaran ketua, Rekod kematian |
 | Maklumat & Komunikasi | Aktiviti & hebahan, Pertanyaan, Notifikasi |
-| Pentadbiran | Akaun pengguna, Tetapan sistem, Zon & jenis rumah, Laporan, Sejarah tindakan |
+| Pentadbiran | Akaun pengguna, Tetapan sistem, Katalog komuniti, Laporan, Sejarah tindakan |
 
 Tekan nama kumpulan untuk membuka atau menutup senarai menu. Pada telefon, kumpulan menu yang dipilih dibuka secara automatik dan kumpulan lain diringkaskan. Pada komputer, kumpulan boleh dikembangkan mengikut keperluan; tatal menu sisi jika senarai panjang. Pengguna papan kekunci boleh menggunakan Tab untuk memilih tajuk kumpulan dan Enter/Space untuk membuka atau menutupnya.
 
 Menu tetap mengikut peranan dan tetapan akses Ahli/Petugas. Kumpulan tanpa sebarang menu yang dibenarkan tidak dipaparkan. Tukar kata laluan dan Log keluar kekal di ruangan akaun. Pengurusan jenis/kadar khairat berada di dalam Khairat kematian dan hanya tersedia kepada Pentadbir.
-
 
 ## Sijil kematian dan tuntutan khairat
 
@@ -329,7 +387,6 @@ Bagi tuntutan lama tanpa lampiran, buka **Khairat kematian → Lihat / semak →
 
 Ahli hanya boleh mengakses sijil isi rumah sendiri melalui modul yang dibenarkan. Akaun individu yang telah meninggal kekal disekat; pentadbir atau akaun ahli aktif yang dipautkan kepada isi rumah berkenaan boleh mengurus lampiran. Dokumen disertakan dalam **Sandaran penuh sistem (SQLite)**; sandaran JSON bukan sandaran lampiran. Buat sandaran penuh sebelum memasang versi baharu, kekalkan direktori/volume data, kemudian bina dan mulakan semula aplikasi menggunakan kaedah pemasangan sedia ada.
 
-
 ## Bukti pembayaran khairat
 
 Setiap bayaran baharu memerlukan **No. resit bayaran** dan **Lampiran resit bayaran** (PDF, JPG atau PNG, maksimum 5 MB), bersama tarikh, kaedah bayaran, pengesahan dan kata laluan pentadbir. No. resit menggunakan medan rujukan bayaran sedia ada; butiran transaksi tambahan boleh dicatat dalam Catatan bayaran. Bayaran direkodkan hanya setelah bayaran sebenar selesai di luar sistem. Sistem menyimpan bukti yang dimuat naik dan tidak mengesahkan ketulenan resit secara automatik.
@@ -338,11 +395,9 @@ Jika resit tiada atau tidak sah, status kekal Diluluskan · Belum dibayar. Lampi
 
 Buka **Khairat kematian → Lihat / semak → Muat turun resit bayaran** untuk melihat bukti. Akses tertakluk kepada kebenaran modul; ahli hanya boleh memuat turun resit isi rumah sendiri. Bayaran lama dikekalkan dan ditandakan tanpa lampiran jika resit belum tersedia. Resit disertakan dalam **Sandaran penuh sistem (SQLite)**, bukan sandaran JSON. Buat sandaran penuh sebelum pemasangan dan kekalkan direktori/volume data sedia ada.
 
-
 ## Keselamatan akaun dan pusat tugasan
 
 Buka **Umum → Keselamatan akaun** untuk menyediakan 2FA dan menamatkan sesi lain. Pentadbir boleh membuka **Permohonan & Kelulusan → Pusat tugasan** untuk menyemak usia permohonan dan menetapkan pegawai. Panduan pemasangan kunci penyulitan, kod pemulihan, had sesi dan penggunaan: [PANDUAN-KESELAMATAN.md](PANDUAN-KESELAMATAN.md). Buat sandaran penuh sebelum menaik taraf.
-
 
 ## Zon kubur dan nombor batu nisan
 
