@@ -110,3 +110,5 @@ dialog .row-actions{flex-wrap:wrap}
 @media (max-width:640px){.catalog-table th,.catalog-table td{padding:8px}.catalog-table .catalog-num{display:none}}
 #khairat-types-list,#housing-providers-unmatched .catalog-table-wrap{margin-top:16px}
 .conditions-note{display:block;max-width:420px;margin-bottom:8px}.campaign-condition-filter{border:1px solid #dce6df;border-radius:8px;padding:8px 14px;margin:0 0 12px}.campaign-condition-filter legend{font-size:13px;font-weight:600;padding:0 6px}.campaign-condition-filter .checklist{margin-bottom:4px}
+
+.guide-actions{display:flex;flex-wrap:wrap;gap:8px}.guide-actions a{display:inline-block;text-decoration:none}
