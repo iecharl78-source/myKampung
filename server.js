@@ -22,7 +22,7 @@ import { runtimeConfig,clientAddress } from './runtime-config.js';
 const runtime=runtimeConfig();
 import { DatabaseSync } from './sqlite.js';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { migrateAddress, migrateMemberDetails, migrateMemberStatus, migrateEmployerAddress, migrateMemberIdentity } from './migrations.js';
@@ -116,6 +116,10 @@ function validate(input,{catalog=true,existingMember=null,housingBase=existingMe
   return {name, phone, address, ...addressParts, ...details, birthDate:date(input.birthDate), gender, occupation:text(input.occupation || ''), household,isActive,deactivatedAt,inactivityReason};
 }
 const staticFiles = {'/':['index.html','text/html'], '/daftar':['registration.html','text/html'], '/daftar/':['registration.html','text/html'], '/registration.js':['registration.js','text/javascript'], '/registrations-ui.js':['registrations-ui.js','text/javascript'], '/portal-ui.js':['portal-ui.js','text/javascript'], '/dashboard-ui.js':['dashboard-ui.js','text/javascript'], '/security-ui.js':['security-ui.js','text/javascript'], '/task-hub-ui.js':['task-hub-ui.js','text/javascript'], '/member-history-ui.js':['member-history-ui.js','text/javascript'], '/data-quality-ui.js':['data-quality-ui.js','text/javascript'], '/backup-monitor-ui.js':['backup-monitor-ui.js','text/javascript'], '/portal-aid.js':['portal-aid.js','text/javascript'], '/asnaf-settings-ui.js':['asnaf-settings-ui.js','text/javascript'], '/administration-ui.js':['administration-ui.js','text/javascript'], '/khairat-ui.js':['khairat-ui.js','text/javascript'], '/deaths-ui.js':['deaths-ui.js','text/javascript'], '/head-changes-ui.js':['head-changes-ui.js','text/javascript'], '/ui-icons.js':['ui-icons.js','text/javascript'], '/navigation.js':['navigation.js','text/javascript'], '/app.js':['app.js','text/javascript'], '/reports-ui.js':['reports-ui.js','text/javascript'], '/acknowledgement-status.js':['acknowledgement-status.js','text/javascript'], '/aid-acknowledgements-ui.js':['aid-acknowledgements-ui.js','text/javascript'], '/aid-ui.js':['aid-ui.js','text/javascript'], '/aid-campaigns-ui.js':['aid-campaigns-ui.js','text/javascript'], '/password-tools.js':['password-tools.js','text/javascript'], '/form-state.js':['form-state.js','text/javascript'], '/age.js':['age.js','text/javascript'], '/address.js':['address.js','text/javascript'], '/education.js':['education.js','text/javascript'], '/family-residence.js':['family-residence.js','text/javascript'], '/resident-fields.js':['resident-fields.js','text/javascript'], '/phase-one-ui.js':['phase-one-ui.js','text/javascript'], '/member-details.js':['member-details.js','text/javascript'], '/style.css':['style.css','text/css']};
+// Panduan pengguna awam: halaman, gaya dan fail dalam public/panduan (imej/PDF) disenarai putih semasa mula.
+Object.assign(staticFiles,{'/panduan-ahli':['panduan-ahli.html','text/html'],'/panduan-ahli.css':['panduan-ahli.css','text/css']});
+const guideTypes={jpg:'image/jpeg',png:'image/png',pdf:'application/pdf'};
+if(existsSync(join(root,'public','panduan')))for(const file of readdirSync(join(root,'public','panduan'))){const ext=/^[\w.-]+\.(jpg|png|pdf)$/i.exec(file)?.[1]?.toLowerCase();if(ext)staticFiles['/panduan/'+file]=['panduan/'+file,guideTypes[ext]];}
 const server = http.createServer(async (req,res) => {
   res.setHeader('Cache-Control','no-store'); res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -125,7 +129,7 @@ const server = http.createServer(async (req,res) => {
     if(['POST','PUT','DELETE'].includes(req.method)&&req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'Asal permintaan tidak dibenarkan.'});
     if(runtime.publicOrigin)res.setHeader('Strict-Transport-Security','max-age=31536000');
     if(path==='/healthz' && req.method==='GET'){db.prepare('SELECT 1').get();return json(res,200,{ok:true});}
-    if (req.method === 'GET' && staticFiles[path]) { const [file,type] = staticFiles[path]; res.writeHead(200, {'Content-Type':`${type}; charset=utf-8`}); return res.end(readFileSync(join(root,'public',file))); }
+    if (req.method === 'GET' && staticFiles[path]) { const [file,type] = staticFiles[path]; res.writeHead(200, {'Content-Type':/^(text\/|application\/javascript)/.test(type)?`${type}; charset=utf-8`:type}); return res.end(readFileSync(join(root,'public',file))); }
     if (['POST','PUT','DELETE'].includes(req.method) && req.headers.origin && req.headers.origin !== (runtime.publicOrigin || `${process.env.COOKIE_SECURE === '1' ? 'https' : 'http'}://${req.headers.host}`)) return json(res,403,{error:'Asal permintaan tidak dibenarkan.'});
     if(path==='/api/housing/catalog'&&req.method==='GET')return json(res,200,housingCatalog(db));
     if(await publicRegistrationRoutes({req,res,path,db,json,body,validate,clientIp:clientAddress(req,runtime)})) return;
