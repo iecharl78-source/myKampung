@@ -167,3 +167,25 @@ dialog .row-actions{flex-wrap:wrap}
 #member-family-section,.family-list-group{padding-top:0}
 #member-form[data-tab="aid"] #member-aid-section{padding-top:0;border-top:0;margin-top:0}
 .editor-tab[hidden]{display:none}
+/* Analisis komuniti pada papan pemuka: jubin angka + senarai bar satu warna (nilai sentiasa bertulis) */
+#home-analysis h2{margin:0}#home-analysis .hint{margin:4px 0 0}
+.analysis-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px}@media(max-width:900px){.analysis-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.analysis-tiles{grid-template-columns:1fr}}
+.analysis-tile{border:1px solid #dce6df;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;background:#fbfdfb}
+.analysis-tile span{font-size:13px;color:#53685c}.analysis-tile strong{font-size:26px;color:#243d37;font-variant-numeric:tabular-nums}.analysis-tile small{font-size:12px;color:#72817b}
+.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px 28px}
+.analysis-block h3{font-size:15px;margin:14px 0 0}
+.analysis-bars{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.analysis-row{display:grid;grid-template-columns:minmax(90px,130px) 1fr minmax(110px,auto);align-items:center;gap:10px;padding:3px 4px;border-radius:6px}
+.analysis-row:hover{background:#f1f6f2}
+.analysis-label{font-size:13px;color:#243d37;overflow-wrap:anywhere}
+.analysis-track{height:12px;background:#edf3ef;border-radius:4px;overflow:hidden}
+.analysis-bar{display:block;height:100%;width:0;background:var(--green);border-radius:0 4px 4px 0}
+.analysis-value{display:flex;flex-direction:column;line-height:1.2;font-variant-numeric:tabular-nums}.analysis-value b{font-size:14px;color:#243d37}.analysis-value small{font-size:11px;color:#72817b}
+@media(max-width:560px){.analysis-row{grid-template-columns:1fr minmax(80px,auto)}.analysis-track{grid-column:1/-1;grid-row:2}}
+@media print{.analysis-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* Maklum balas menu: bar nipis di atas skrin dan butang menu ditanda semasa halaman dimuatkan */
+body.nav-loading{cursor:progress}
+body.nav-loading::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;background:linear-gradient(90deg,transparent 0,var(--green) 40%,var(--green) 60%,transparent 100%);background-size:50% 100%;background-repeat:no-repeat;animation:nav-loading 1s linear infinite}
+@keyframes nav-loading{from{background-position:-50% 0}to{background-position:150% 0}}
+@media(prefers-reduced-motion:reduce){body.nav-loading::before{animation:none;background:var(--green);opacity:.6}}
+button.nav[aria-busy="true"]{opacity:.65;cursor:progress}

@@ -1,3 +1,4 @@
+import {dashboardAnalysis} from './dashboard-analysis.js';
 export function dashboardData(db,user,now=new Date()){
  const resident=user.role==='ahli',admin=user.role==='admin',time=now.toISOString();
  const count=(sql,...args)=>db.prepare(sql).get(...args).n;
@@ -12,5 +13,7 @@ export function dashboardData(db,user,now=new Date()){
  result.events=db.prepare("SELECT id,title,location,startsAt,endsAt FROM events WHERE published=1 AND CASE WHEN endsAt='' THEN startsAt ELSE endsAt END>=? ORDER BY startsAt,id LIMIT 5").all(time);
  result.announcements=db.prepare('SELECT id,title,body,createdAt FROM announcements WHERE published=1 ORDER BY createdAt DESC,id DESC LIMIT 3').all();
  if(!admin&&user.modules){const m=user.modules;if(!resident&&!m.members)result.community=null;if(resident&&!m.profile){result.household=null;result.requests={};result.decisions=[];}if(!m.community){result.events=[];result.announcements=[];}if(!m.questions)result.openQuestions=0;if(!m.notifications)result.unread=0;}
+ // Analisis komuniti untuk Pentadbir/Petugas yang mempunyai akses modul ahli.
+ if(result.community)result.analysis=dashboardAnalysis(db,now);
  return result;
 }

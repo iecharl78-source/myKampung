@@ -61,20 +61,20 @@ async function load(openHome=false) {
   $('#nav-security').hidden=false;$('#nav-tasks').hidden=!adminRole;$('#nav-member-history').hidden=!adminRole;$('#nav-data-quality').hidden=!adminRole;$('#nav-backup-status').hidden=!adminRole;
   $('#login').hidden=true;
   for(const id of ['nav-khairat','nav-deaths','nav-head-changes','nav-home','logout','current-user','open-password','nav-community','nav-questions','nav-notifications'])$('#'+id).hidden=false;
-  $('#nav-administration').hidden=!adminRole;$('#nav-housing').hidden=!adminRole;await residentUI.refresh();
+  $('#nav-administration').hidden=!adminRole;$('#nav-housing').hidden=!adminRole;const catalogReady=residentUI.refresh();catalogReady.catch(()=>{});
   $('#nav-portal').hidden=!resident;$('#nav-profile-review').hidden=!adminRole;
   for(const id of ['nav-members','nav-aid'])$('#'+id).hidden=resident;
   for(const id of ['nav-accounts','nav-audit','nav-reports','nav-registrations'])$('#'+id).hidden=!adminRole;
-  if(resident){$('#current-user').textContent=currentUser.fullName+' · Ahli';if(currentUser.modules.profile)await portalUI.loadMember();else portalUI.reset();if(currentUser.modules.notifications)await portalUI.loadNotifications();await homeUI.load();for(const [module,nav] of Object.entries({profile:'nav-portal',community:'nav-community',questions:'nav-questions',notifications:'nav-notifications',headChanges:'nav-head-changes',deaths:'nav-deaths',khairat:'nav-khairat'}))$('#'+nav).hidden=!currentUser.modules[module];showPanel(!openHome&&currentUser.modules.profile?'portal-panel':'home-panel');return;}
-  if(currentUser.modules.notifications)await portalUI.loadNotifications();
-  let counts;[members,counts]=await Promise.all([currentUser.modules.members?api('/api/members'):Promise.resolve([]),currentUser.modules.aid?api('/api/aid-counts'):Promise.resolve([])]);
+  if(resident){await catalogReady;$('#current-user').textContent=currentUser.fullName+' · Ahli';if(currentUser.modules.profile)await portalUI.loadMember();else portalUI.reset();if(currentUser.modules.notifications)await portalUI.loadNotifications();await homeUI.load();for(const [module,nav] of Object.entries({profile:'nav-portal',community:'nav-community',questions:'nav-questions',notifications:'nav-notifications',headChanges:'nav-head-changes',deaths:'nav-deaths',khairat:'nav-khairat'}))$('#'+nav).hidden=!currentUser.modules[module];showPanel(!openHome&&currentUser.modules.profile?'portal-panel':'home-panel');return;}
+  // Permintaan dijalankan serentak supaya halaman ahli dibuka lebih cepat pada pelayan yang perlahan.
+  let counts;[members,counts]=await Promise.all([currentUser.modules.members?api('/api/members'):Promise.resolve([]),currentUser.modules.aid?api('/api/aid-counts'):Promise.resolve([]),catalogReady,currentUser.modules.notifications?portalUI.loadNotifications():null]);
   aidCounts=new Map(counts.map(row=>[row.memberId,row]));
   $('#login').hidden=true; $('#dashboard').hidden=false; $('#logout').hidden=false;
   const admin=currentUser.role==='admin';
   for(const id of ['backup','open-restore','nav-accounts','nav-audit','nav-reports','nav-registrations']) $('#'+id).hidden=!admin;
   for(const id of ['current-user','open-password','nav-members','nav-aid']) $('#'+id).hidden=false;
   $('#current-user').textContent=`${currentUser.fullName} · ${admin?'Pentadbir':'Petugas'}`;
-  await homeUI.load();if(!admin){for(const [module,nav] of Object.entries({members:'nav-members',aid:'nav-aid',community:'nav-community',questions:'nav-questions',notifications:'nav-notifications',headChanges:'nav-head-changes',deaths:'nav-deaths',khairat:'nav-khairat'}))$('#'+nav).hidden=!currentUser.modules[module];}showPanel(openHome||!currentUser.modules.members?'home-panel':'dashboard');
+  const showHome=openHome||!currentUser.modules.members;if(showHome)await homeUI.load();if(!admin){for(const [module,nav] of Object.entries({members:'nav-members',aid:'nav-aid',community:'nav-community',questions:'nav-questions',notifications:'nav-notifications',headChanges:'nav-head-changes',deaths:'nav-deaths',khairat:'nav-khairat'}))$('#'+nav).hidden=!currentUser.modules[module];}showPanel(showHome?'home-panel':'dashboard');
   const active=members.filter(m=>m.isActive===1);
   $('#member-count').textContent=active.length; $('#inactive-count').textContent=members.length-active.length;
   $('#family-count').textContent=active.reduce((n,m)=>n+m.household.length,0); render();
@@ -370,8 +370,9 @@ $('#action-form').onsubmit=async event=>{
   } catch(error) { $('#action-error').textContent=error.message; } finally { $('#action-submit').disabled=false; }
 };
 
+let shownPanel='';
 function showPanel(id) {
- const module={dashboard:'members','aid-panel':'aid','portal-panel':'profile','community-panel':'community','questions-panel':'questions','notifications-panel':'notifications','head-changes-panel':'headChanges','deaths-panel':'deaths','khairat-panel':'khairat'}[id];if(currentUser?.role!=='admin'&&module&&!currentUser.modules[module]){notice('Akses modul ini telah dinyahaktifkan oleh pentadbir.');id='home-panel';}
+ const module={dashboard:'members','aid-panel':'aid','portal-panel':'profile','community-panel':'community','questions-panel':'questions','notifications-panel':'notifications','head-changes-panel':'headChanges','deaths-panel':'deaths','khairat-panel':'khairat'}[id];if(currentUser?.role!=='admin'&&module&&!currentUser.modules[module]){notice('Akses modul ini telah dinyahaktifkan oleh pentadbir.');id='home-panel';}shownPanel=id;
 
   const titles={'backup-status-panel':'Status sandaran','data-quality-panel':'Kualiti data','administration-panel':'Tetapan sistem','khairat-panel':'Khairat kematian','deaths-panel':'Rekod kematian','head-changes-panel':'Pertukaran ketua keluarga','home-panel':'Papan pemuka',dashboard:'Ahli & isi rumah','portal-panel':'Profil saya','community-panel':'Aktiviti & hebahan','questions-panel':'Pertanyaan','notifications-panel':'Notifikasi','profile-review-panel':'Semakan perubahan','aid-panel':'Bantuan','reports-panel':'Laporan','registrations-panel':'Permohonan ahli','accounts-panel':'Akaun pengguna','audit-panel':'Sejarah tindakan','housing-panel':'Katalog komuniti'};document.querySelector('header>span>b').textContent=titles[id]||'myKampung';
   for(const panel of ['backup-status-panel','data-quality-panel','member-history-panel','security-panel','tasks-panel','administration-panel','khairat-panel','deaths-panel','head-changes-panel','housing-panel','home-panel','portal-panel','community-panel','questions-panel','notifications-panel','profile-review-panel','dashboard','accounts-panel','audit-panel','aid-panel','reports-panel','registrations-panel']) $('#'+panel).hidden=panel!==id;
@@ -481,4 +482,19 @@ for(const name of ['pointerdown','keydown'])document.addEventListener(name,e=>{i
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle();});
 const navigationUI=installNavigationGroups();
 installFormState();installButtonIcons();
+// Menu: maklum balas segera, abaikan klik berulang semasa memuatkan, dan klik terakhir menentukan halaman.
+{let navSeq=0,latestDone=0,latestPanel='';
+ for(const button of document.querySelectorAll('button.nav')){const handler=button.onclick;if(!handler)continue;
+  button.onclick=async function(event){
+   if(button.getAttribute('aria-busy')==='true')return;
+   const ticket=++navSeq;button.setAttribute('aria-busy','true');document.body.classList.add('nav-loading');
+   try{return await handler.call(this,event);}
+   finally{
+    button.removeAttribute('aria-busy');
+    if(ticket===navSeq){latestDone=ticket;latestPanel=shownPanel;}
+    else if(latestDone===navSeq&&latestPanel&&shownPanel!==latestPanel)showPanel(latestPanel); // Klik lama selesai lewat: kekalkan halaman klik terbaru.
+    if(!document.querySelector('button.nav[aria-busy="true"]'))document.body.classList.remove('nav-loading');
+   }
+  };}
+}
 try { await load(true); } catch(e) { showLogin(); if(e.message !== 'Sila log masuk.') notice(e.message); }

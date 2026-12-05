@@ -44,6 +44,41 @@ Papan pemuka ialah paparan pertama selepas log masuk. Tekan kad ringkasan untuk 
 
 Tekan **Muat semula ringkasan** untuk jumlah terkini. Masa kemas kini dipaparkan dalam waktu Malaysia.
 
+### Susunan papan pemuka
+
+Bahagian dipaparkan mengikut susunan berikut (bahagian yang tiada akses tidak dipaparkan):
+
+1. **Kad ringkasan**: keselamatan akaun, pusat tugasan, permohonan menunggu semakan, notifikasi dan pertanyaan.
+2. **Analisis komuniti** (Pentadbir dan Petugas yang mempunyai akses modul Ahli; lihat di bawah).
+3. **Aktiviti akan datang & sedang berlangsung** dan **Hebahan terkini**, bersebelahan. Bagi Ahli, **Keputusan permohonan terkini** turut dipaparkan dalam baris ini.
+4. **Ringkasan komuniti**: bilangan ahli aktif, ahli keluarga dan ahli tidak aktif, dengan butang **Buka direktori ahli** dan **Ringkasan komuniti mengikut zon** (Pentadbir).
+5. **Panduan pengguna**: manual penuh dalam talian, PDF dan panduan ahli.
+6. **Sandaran & pemulihan sistem** (Pentadbir).
+
+### Analisis komuniti
+
+Bahagian ini ialah **contoh awal** ringkasan data dan mungkin diubah mengikut keperluan jawatankuasa. Ia tidak dipaparkan kepada Ahli.
+
+| Paparan | Maksud |
+| --- | --- |
+| Jumlah penduduk | Ahli utama dan ahli keluarga dalam isi rumah aktif |
+| Isi rumah aktif | Bilangan rekod ahli utama yang aktif |
+| Isi rumah menerima bantuan | Isi rumah yang mempunyai sekurang-kurangnya satu rekod bantuan diterima, serta jumlah rekod |
+| Individu menerima bantuan | Ahli utama atau ahli keluarga yang menerima bantuan atas nama sendiri, dan peratusnya daripada jumlah penduduk; bantuan untuk isi rumah tidak dikira di sini |
+| Jumlah nilai bantuan | Jumlah nilai RM bantuan diterima (semua tahun), dan nilai serta bilangan isi rumah bagi tahun semasa; bantuan berbentuk barang tanpa nilai RM tidak dijumlahkan |
+| Menerima bantuan agensi lain | Isi rumah yang menandakan sekurang-kurangnya satu agensi dalam **Bantuan agensi lain**, dengan jumlah amaun sebulan |
+| Penduduk mengikut umur | Bilangan mengikut kumpulan umur 0–6, 7–12, 13–17, 18–35, 36–59 dan 60 tahun ke atas, dipecahkan kepada ahli utama dan keluarga |
+| Penduduk mengikut negeri | Bilangan mengikut negeri; ahli keluarga yang **tinggal berasingan** dikira mengikut negeri kediaman sendiri |
+| Isi rumah mengikut status Asnaf | Asnaf disahkan, Dalam siasatan, Bukan asnaf dan Belum dinilai |
+
+Cara kiraan:
+
+- Hanya **isi rumah aktif** dikira. Ahli yang telah dinyahaktifkan dan keluarganya tidak termasuk.
+- Orang yang mempunyai **rekod kematian yang diluluskan** tidak dikira.
+- Seseorang yang tercatat dalam dua isi rumah (contoh: anak berkahwin bertanda *Tinggal bersama = Tidak* di rumah ibu bapa, dan sebagai pasangan di rumah sendiri) **dikira sekali sahaja** berdasarkan No. pengenalan, di isi rumah tempat dia tinggal. Oleh itu, bilangan keluarga dalam Analisis komuniti mungkin kurang sedikit daripada bilangan dalam Ringkasan komuniti, yang mengira setiap catatan keluarga.
+- Baris **Tiada tarikh lahir** atau **Belum dinyatakan** (negeri) menunjukkan rekod yang belum lengkap. Lengkapkan maklumat tersebut dalam rekod ahli untuk analisis yang lebih tepat.
+- Halakan tetikus pada sesuatu baris bar untuk melihat bilangan penuh. Pada telefon, bar dipaparkan di bawah label.
+
 ## 4. Daftar sendiri sebagai penduduk
 
 1. Pada skrin log masuk, pilih **Daftar sebagai penduduk / Semak permohonan**, atau buka `/daftar` pada alamat aplikasi.
@@ -444,6 +479,8 @@ Menu disusun dalam lima kumpulan:
 | Pentadbiran | Akaun pengguna, Tetapan sistem, Katalog komuniti, Laporan, Sejarah tindakan |
 
 Tekan nama kumpulan untuk membuka atau menutup senarai menu. Pada telefon, kumpulan menu yang dipilih dibuka secara automatik dan kumpulan lain diringkaskan. Pada komputer, kumpulan boleh dikembangkan mengikut keperluan; tatal menu sisi jika senarai panjang. Pengguna papan kekunci boleh menggunakan Tab untuk memilih tajuk kumpulan dan Enter/Space untuk membuka atau menutupnya.
+
+Selepas menekan menu, **bar hijau nipis bergerak di bahagian atas skrin** dan menu yang ditekan menjadi pudar sehingga halaman siap dimuatkan. Tunggu bar tersebut hilang; tidak perlu menekan menu berulang kali. Tekanan berulang pada menu yang sedang dimuatkan diabaikan, dan jika anda menekan menu lain, halaman yang terakhir ditekan akan dipaparkan. Kali pertama sistem dibuka selepas lama tidak digunakan, pelayan mungkin mengambil masa beberapa saat untuk bermula.
 
 Menu tetap mengikut peranan dan tetapan akses Ahli/Petugas. Kumpulan tanpa sebarang menu yang dibenarkan tidak dipaparkan. Tukar kata laluan dan Log keluar kekal di ruangan akaun. Pengurusan jenis/kadar khairat berada di dalam Khairat kematian dan hanya tersedia kepada Pentadbir.
 
