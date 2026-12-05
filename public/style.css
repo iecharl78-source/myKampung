@@ -202,3 +202,6 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
 .row-actions-inline{display:flex;flex-wrap:wrap;gap:8px}.khairat-claims-heading{margin-top:28px}
 @media(max-width:700px){.khm-head{flex-direction:column}.khm-head .primary{width:100%}.khm-toolbar label,.khm-fee label{flex:1 1 100%}}
 .khairat-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid #d8ddd6;background:#f0f0ed;color:#68736c;white-space:nowrap}.khairat-aktif{background:#e6f2ec;border-color:#b9d8c8;color:#22654e}.khairat-menunggu{background:#fff4dc;border-color:#ecd49a;color:#805600}.khairat-tamat{background:#fbeae7;border-color:#ebc3bc;color:#8b352b}
+
+/* Lajur Pekerjaan & pendapatan dalam direktori ahli */
+.member-work{min-width:140px;max-width:200px}.member-work .member-occupation{display:block;font-weight:600;color:#243d37}.member-work small{display:block;margin-top:6px;font-size:11px;line-height:1.7;color:#72817b}

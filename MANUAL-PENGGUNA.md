@@ -127,9 +127,10 @@ Penapis di bahagian atas: **Zon** (Semua, setiap zon dalam katalog, atau *Belum 
 
 | Lajur | Kandungan |
 |---|---|
-| **Ahli komuniti** | Nama, nama panggilan, pendapatan bulanan (*Belum diketahui* jika kosong, *Tiada pendapatan* jika 0), pekerjaan, telefon, nombor ahli dan umur |
+| **Ahli komuniti** | Nama, nama panggilan, telefon, nombor ahli dan umur |
 | **Asnaf & khairat** | Status Asnaf dan panduan had, diikuti status **keahlian khairat** tahun semasa (dipaparkan kepada pengguna yang mempunyai akses modul Khairat) |
 | **Alamat** | Zon dan ID peta (contoh **Zon B (003)**), alamat, jenis kediaman dan butang **Lihat di Google Maps** |
+| **Pekerjaan & pendapatan** | Pekerjaan/jawatan, status pekerjaan dan pendapatan bulanan (*Belum diketahui* jika kosong, *Tiada pendapatan* jika 0) |
 | **Keluarga**, **Bantuan diterima**, **Status** | Seperti sebelum ini |
 
 ### Senarai keluarga dalam direktori
