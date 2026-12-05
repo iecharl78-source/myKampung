@@ -11,7 +11,8 @@ const columns=['Ketua keluarga','No KP','No HP','Umur','Pekerjaan','Pendapatan i
 const commaList=value=>(value||'').split(',').filter(Boolean).join(', ');
 function cells(r){
  const asnaf=`<b>${esc(r.asnafStatus||'Belum dinilai')}</b>${r.asnafCategories?`<br><small>${esc(commaList(r.asnafCategories))}</small>`:''}`;
- const agency=commaList(r.externalAid)?esc(commaList(r.externalAid))+(r.externalAidMonthly?`<br><small>${rm(r.externalAidMonthly)}/bulan</small>`:''):(r.externalAidMonthly?rm(r.externalAidMonthly)+'/bulan':'—');
+ const amounts=String(r.externalAidAmounts||'').split(',').filter(Boolean).map(p=>{const i=p.lastIndexOf(':');return esc(p.slice(0,i))+' '+rm(p.slice(i+1));});
+ const agency=amounts.length?amounts.join('<br>')+'<br><small>Jumlah '+rm(r.externalAidMonthly)+'/bulan</small>':commaList(r.externalAid)?esc(commaList(r.externalAid))+(r.externalAidMonthly?`<br><small>${rm(r.externalAidMonthly)}/bulan</small>`:''):(r.externalAidMonthly?rm(r.externalAidMonthly)+'/bulan':'—');
  return [`<b>${esc(r.name)}</b> <small>#${r.memberId}</small>`,esc(r.identificationNumber||'—'),esc(r.phone),r.age??'—',esc(r.occupation||'—'),r.incomeComplete?rm(r.householdIncome):r.householdIncome>0?rm(r.householdIncome)+' <small>(belum lengkap)</small>':'<small>Belum diisi</small>',`${rm(r.perCapita)}<br><small>${guideLabels[r.incomeGuide]||''}</small>`,r.childrenCount,r.schoolChildren,asnaf,(r.conditions.length||r.conditionsNote)?r.conditions.map(c=>`<span class="badge" title="${esc(c.name)}">${esc(c.code)}</span>`).join(' ')+(r.conditionsNote?`<br><small>Lain-lain: ${esc(r.conditionsNote)}</small>`:''):'—',r.formReceivedDate?`✓ ${date(r.formReceivedDate)}`:'<small>Belum</small>',r.disabilityCount||'—',agency,r.aidCount,date(r.lastAidDate)].map(v=>`<td>${v}</td>`).join('');
 }
 // Kumpulkan baris mengikut zon (data pelayan sudah disusun mengikut zon).

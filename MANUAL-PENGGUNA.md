@@ -48,7 +48,7 @@ Tekan **Muat semula ringkasan** untuk jumlah terkini. Masa kemas kini dipaparkan
 
 1. Pada skrin log masuk, pilih **Daftar sebagai penduduk / Semak permohonan**, atau buka `/daftar` pada alamat aplikasi.
 2. Tetapkan ID pengguna 3–40 aksara dan kata laluan minimum 12 aksara. Isi pengesahan kata laluan.
-3. Lengkapkan maklumat diri, alamat dan status pekerjaan. Maklumat pendidikan/majikan serta keluarga diisi mengikut keadaan. Pelajar memerlukan tahap pendidikan; universiti memerlukan tahap pengajian.
+3. Lengkapkan maklumat diri, alamat dan status pekerjaan. Maklumat pendidikan/majikan serta keluarga diisi mengikut keadaan. Pelajar memerlukan tahap pendidikan; universiti memerlukan tahap pengajian. **No. pengenalan (MyKad/pasport/surat beranak)** wajib diisi bagi pemohon dan setiap ahli keluarga (rujuk [Semakan rekod berganda](#semakan-rekod-berganda)).
 4. Sahkan persetujuan dan hantar permohonan.
 5. Simpan kod rujukan **MK-…** secara peribadi. Gunakan kod itu untuk menyemak status dan catatan pentadbir.
 6. Akaun belum boleh digunakan sehingga pentadbir meluluskan pendaftaran. Selepas diluluskan, log masuk di halaman utama menggunakan ID/kata laluan yang telah dipilih.
@@ -59,13 +59,80 @@ Jika ditolak, baca catatan dan hantar permohonan baharu yang dibetulkan. Jika ko
 
 Buka **Ahli & isi rumah → Daftar ahli**, atau ikon pensel **Lihat / edit** pada rekod sedia ada. Tindakan direktori menggunakan ikon: pensel biru untuk lihat/edit, bulatan bergaris kuning untuk nyahaktif, tanda semak hijau untuk aktifkan semula, dan tong sampah merah untuk padam. Tuding ikon untuk keterangannya; label tindakan turut tersedia kepada pembaca skrin.
 
+### Tab borang ahli
+
+Borang ahli dibahagikan kepada tab:
+
+| Tab | Kandungan | Butang Simpan |
+|---|---|---|
+| **Maklumat ahli** | Maklumat diri, alamat, pengenalan, rumah & zon, pekerjaan, majikan, kemudian **Bantuan agensi lain** dan **Penilaian kebajikan** di bahagian bawah | Ya |
+| **Ahli keluarga** (bilangan) | Senarai keluarga dan butang **Tambah keluarga** | Ya |
+| **Bantuan diterima** (bilangan) | Rekod bantuan diterima ahli dan keluarga sahaja | Tiada (bantuan disimpan melalui butangnya sendiri) |
+
+- **Simpan maklumat** menyimpan tab Maklumat ahli dan Ahli keluarga serentak, walaupun ditekan dari mana-mana tab. **Catatan perubahan (pilihan)** dipaparkan di atas butang Simpan pada kedua-dua tab tersebut.
+- Tab **Bantuan diterima** hanya dipaparkan bagi ahli yang telah didaftarkan dan pengguna yang mempunyai akses modul bantuan. Semasa mendaftar ahli baharu, hanya dua tab pertama dipaparkan.
+- Ikon pensel **Lihat / edit** membuka tab Maklumat ahli. Butang **X bantuan** dalam lajur Bantuan diterima di direktori membuka terus tab Bantuan diterima.
+- Jika medan wajib dalam tab lain belum diisi semasa menyimpan, borang bertukar ke tab tersebut dan kursor diletakkan pada medan berkenaan.
+
+**Jika maklumat tidak dapat disimpan**, kotak merah **Maklumat belum dapat disimpan** dipaparkan di atas butang Batal/Simpan bersama sebabnya. Medan yang perlu dibetulkan ditandakan dengan garis merah apabila dapat dikenal pasti; tekan butang dalam kotak tersebut (contoh **Semak medan bertanda merah** atau **Semak tab Ahli keluarga**) untuk terus ke medan itu. Tanda merah hilang apabila medan diisi semula. Nombor telefon ahli utama yang mengandungi huruf atau aksara lain disekat sebelum dihantar.
+
+### Mengisi borang
+
 - Isi nama, telefon dan tarikh lahir. Umur dikira secara automatik.
+- **No. pengenalan (MyKad/pasport/surat beranak)** wajib bagi ahli utama dan setiap ahli keluarga. Rekod lama yang belum mempunyai nombor perlu dilengkapkan sebelum isi rumah itu boleh disimpan semula.
 - Alamat mempunyai Alamat 1, Alamat 2, Daerah, Poskod, Negeri dan Negara. Poskod boleh dikosongkan jika belum diketahui. Negeri/daerah sahaja tidak menentukan satu poskod yang pasti; semak cadangan sebelum menggunakannya.
 - Isi pekerjaan dan pendidikan. Maklumat majikan adalah pilihan; alamatnya juga menggunakan medan berasingan.
-- **Tambah keluarga** untuk pasangan/anak/tanggungan. Lengkapkan hubungan, tarikh lahir jika diketahui dan status pekerjaan. Jika pelajar, pilih tahap pendidikan dan tahap pengajian universiti yang berkaitan.
+- **Tambah keluarga** untuk pasangan/anak/tanggungan. Lengkapkan hubungan, tarikh lahir jika diketahui dan status pekerjaan. Jika pelajar, pilih tahap pendidikan dan tahap pengajian universiti yang berkaitan. **No. telefon** ahli keluarga adalah pilihan; jika diisi, gunakan 7–30 aksara (nombor, ruang, +, - atau tanda kurung).
 - **Padam** pada baris keluarga membuangnya daripada borang; simpan perubahan untuk mengesahkan rekod rasmi.
 
-Semak amaran rekod berganda untuk ahli dan keluarga. Sahkan sebagai rekod berasingan hanya selepas identiti disemak. Gunakan carian serta penapis Aktif/Tidak aktif/Semua untuk mencari rekod.
+### Senarai keluarga dalam direktori
+
+Lajur **Keluarga** dalam direktori ahli memaparkan jumlah ahli keluarga (contoh **2 orang**) serta bilangan yang tinggal bersama dan tinggal berasingan. Tekan lencana **X orang** untuk membuka senarai keluarga ahli tersebut tanpa membuka borang edit. Senarai dikumpulkan mengikut:
+
+1. **Tinggal bersama ahli utama**
+2. **Tinggal berasingan**
+3. **Belum dinyatakan** (dipaparkan hanya jika ada keluarga yang status kediamannya belum diisi)
+
+Setiap baris memaparkan:
+
+| Lajur | Maklumat |
+|---|---|
+| # dan hubungan | Nombor urutan dalam kumpulan, huruf awal nama dan hubungan (Pasangan, Anak dan lain-lain) |
+| Identiti | Nama, nama panggilan, no. pengenalan, umur, no. telefon, e-mel serta alamat sendiri jika tinggal berasingan. Label **Meninggal dunia** dipaparkan jika rekod kematian telah diluluskan. |
+| Status | Status perkahwinan, status pekerjaan, pendapatan bulanan dan tahap pendidikan/pengajian bagi pelajar |
+| OKU | Dipaparkan jika Status OKU = Ya: no. kad OKU, manfaat dan nilai bantuan OKU |
+| Daftar / Kemas kini | Tarikh dan masa (waktu Malaysia) rekod keluarga didaftarkan dan dikemas kini, serta nama pengguna yang membuatnya |
+
+Senarai ini untuk paparan sahaja. Untuk mengubah maklumat, gunakan ikon pensel **Lihat / edit** pada rekod ahli.
+
+**Rekod daftar dan kemas kini keluarga** ditetapkan oleh sistem secara automatik dan tidak boleh diubah melalui borang:
+
+- **Daftar** dicatat kali pertama ahli keluarga disimpan.
+- **Kemas kini** dicatat hanya apabila maklumat ahli keluarga tersebut benar-benar berubah. Menyimpan borang tanpa perubahan tidak mengubah tarikh kemas kini.
+- **Oleh** ialah nama Pentadbir/Petugas yang menyimpan. Bagi perubahan melalui portal ahli, nama pemohon dan pentadbir yang meluluskan dicatat (contoh *Nama ahli · diluluskan Nama pentadbir*). Bagi pendaftaran sendiri, dicatat *Pendaftaran awam · diluluskan Nama pentadbir*.
+- Rekod keluarga yang wujud sebelum ciri ini diperkenalkan memaparkan **Tiada rekod** bagi Daftar. Tarikh kemas kini akan dicatat apabila rekod tersebut diubah selepas ini.
+- Pertukaran ketua isi rumah dan pemulihan sandaran mengekalkan rekod daftar/kemas kini sedia ada.
+
+### Semakan rekod berganda
+
+Sistem menyemak setiap ahli utama dan ahli keluarga semasa menyimpan, serta semasa Pentadbir meluluskan pendaftaran awam, perubahan profil daripada portal dan pertukaran ketua isi rumah.
+
+**1. No. pengenalan sama: disekat.** No. pengenalan yang sama bermaksud orang yang sama, jadi rekod **tidak boleh disimpan** dan tiada pilihan *Simpan sebagai rekod berasingan*. Kotak merah menunjukkan nombor tersebut serta individu dan isi rumah yang sudah menggunakannya; medan berkenaan ditandakan merah. Betulkan nombor yang tersalah taip, atau buang rekod yang berganda. Ruang dan sengkang diabaikan, jadi `120101-01-0001` dan `120101010001` dianggap nombor yang sama.
+
+- Nombor yang sama tidak boleh digunakan dua kali dalam borang yang sama.
+- **Pengecualian tinggal berasingan:** individu yang sama boleh tercatat dalam dua isi rumah jika salah satu catatan ialah ahli keluarga dengan **Tinggal bersama ahli utama = Tidak**. Contoh: anak yang sudah berkahwin dicatat sebagai *Anak, tinggal berasingan* di rumah ibu bapa, dan sebagai ahli utama atau pasangan di rumah sendiri. Dua ahli utama, atau dua catatan yang kedua-duanya tinggal bersama, tetap disekat.
+
+**2. Nama sama atau hampir sama: amaran.** Kotak kuning **Semak kemungkinan rekod berganda** menyenaraikan padanan berikut. Semak identiti dahulu; tekan **Simpan sebagai rekod berasingan** hanya jika mereka benar-benar individu berbeza.
+
+| Padanan | Bila diberi amaran |
+|---|---|
+| Nama atau telefon ahli utama sama | Dengan ahli utama lain |
+| Nama ahli keluarga sama | Dalam borang ini atau isi rumah lain |
+| **Nama ringkas/separa** (contoh *Afi* dan *Afi Zahin*, *Ali* dan *Ali Bin Abu*) | Dalam borang yang sama: sentiasa. Isi rumah lain: hanya jika tarikh lahir juga sama |
+
+Bagi nama ringkas/separa, hanya nama diri sebelum *bin/binti/a/l/a/p/anak* dibandingkan. Oleh itu bapa *Abu* tidak dipadankan dengan anak *Ali Bin Abu*, dan kembar *Afiqah Zahra* serta *Afi Zahin* tidak dipadankan walaupun tarikh lahir sama.
+
+Gunakan carian serta penapis Aktif/Tidak aktif/Semua untuk mencari rekod.
 
 **Nyahaktif** digunakan apabila ahli berpindah keluar; rekod dan sejarah bantuan dikekalkan. **Aktifkan semula** digunakan apabila kembali. **Padam** ahli utama terhad kepada Pentadbir dengan pengesahan dan kata laluan. Ahli yang mempunyai rekod bantuan rasmi tidak boleh dipadam terus; gunakan Nyahaktif untuk mengekalkan sejarah.
 
@@ -78,7 +145,7 @@ Semak amaran rekod berganda untuk ahli dan keluarga. Sahkan sebagai rekod berasi
 5. Selepas penghantaran berjaya, profil dikunci semula dan status permohonan dipaparkan. Rekod rasmi masih menggunakan maklumat terdahulu.
 6. Semak keputusan serta catatan dalam profil, papan pemuka atau notifikasi.
 
-Penambahan dan pemadaman keluarga juga memerlukan kelulusan. Hanya satu permohonan profil boleh menunggu semakan bagi setiap akaun. Jika ditolak, betulkan borang dan hantar semula selepas membaca sebab penolakan.
+Penambahan dan pemadaman keluarga juga memerlukan kelulusan. **No. pengenalan (MyKad/pasport/surat beranak)** wajib bagi ahli utama dan setiap ahli keluarga sebelum permohonan boleh dihantar. Hanya satu permohonan profil boleh menunggu semakan bagi setiap akaun. Jika ditolak, betulkan borang dan hantar semula selepas membaca sebab penolakan.
 
 ## 7. Pentadbir: semak dan luluskan
 
@@ -94,13 +161,13 @@ Buka **Semakan perubahan**. Bandingkan rekod rasmi semasa dengan cadangan ahli; 
 
 Dalam **Semakan perubahan → Permohonan maklumat bantuan**, semak penerima, pemberi, tarikh dan nilai/kuantiti. Untuk kemaskini, rekod rasmi semasa turut dipaparkan.
 
-Semua semakan ini terhad kepada Pentadbir. Amaran pendua memerlukan semakan sebelum pengesahan tambahan. Jika rekod rasmi telah berubah, dipadam atau keahlian/pautan akaun tidak lagi sesuai sejak penghantaran, kelulusan boleh dihalang. Tolak dengan sebab yang jelas dan minta ahli menghantar semula maklumat terkini. Permohonan yang sudah diproses tidak boleh diluluskan dua kali.
+Semua semakan ini terhad kepada Pentadbir. Amaran pendua memerlukan semakan sebelum pengesahan tambahan. No. pengenalan yang sama dengan individu lain menyekat kelulusan sepenuhnya (rujuk [Semakan rekod berganda](#semakan-rekod-berganda)); tolak permohonan dengan sebab dan minta nombor dibetulkan. Permohonan yang dihantar sebelum No. pengenalan diwajibkan masih boleh diluluskan tanpa nombor; lengkapkan nombor kemudian melalui borang ahli. Jika rekod rasmi telah berubah, dipadam atau keahlian/pautan akaun tidak lagi sesuai sejak penghantaran, kelulusan boleh dihalang. Tolak dengan sebab yang jelas dan minta ahli menghantar semula maklumat terkini. Permohonan yang sudah diproses tidak boleh diluluskan dua kali.
 
 ## 8. Jenis bantuan dan rekod bantuan diterima
 
 **Bantuan** menyediakan katalog jenis bantuan dan senarai rekod diterima dalam sistem. Pentadbir/Petugas boleh menambah jenis, kategori, pemberi asal dan penerangan. Jenis tidak aktif kekal dalam sejarah tetapi tidak ditawarkan untuk rekod baharu.
 
-**Melalui pentadbir/petugas:** buka profil ahli untuk menambah atau menyunting bantuan diterima. Pilih penerima ahli utama, keluarga atau isi rumah. Isi tarikh sudah diterima, pemberi dan nilai RM atau kuantiti beserta unit. Semak amaran pendua. Pemadaman bantuan rasmi terhad kepada Pentadbir.
+**Melalui pentadbir/petugas:** buka rekod ahli → tab **Bantuan diterima** (atau tekan butang **X bantuan** di direktori) untuk menambah atau menyunting bantuan diterima. Pilih penerima ahli utama, keluarga atau isi rumah. Isi tarikh sudah diterima, pemberi dan nilai RM atau kuantiti beserta unit. Semak amaran pendua. Pemadaman bantuan rasmi terhad kepada Pentadbir.
 
 **Melalui ahli:** dalam **Profil saya**, gunakan **Tambah maklumat bantuan** atau **Kemaskini bantuan** pada rekod sendiri. Pilih jenis daripada katalog atau isi sendiri jika belum disenaraikan. Tekan **Hantar untuk kelulusan** dan sahkan dialog. Permohonan/status dipaparkan berasingan daripada rekod rasmi sehingga diluluskan.
 
@@ -139,7 +206,7 @@ Bahagian **Bantuan → Agihan & senarai penerima** digunakan untuk agihan berjad
 1. **Cipta agihan.** Tekan **＋ Agihan baharu** dan pilih jenis bantuan. Syarat, had penerima dan pemberi diisi daripada jenis bantuan. Isi nama agihan, **Tarikh masuk bantuan** (tarikh bantuan/stok diterima daripada pemberi, pilihan), **Jangkaan agihan** mula dan tamat (contoh: tempoh 1 minggu), zon jika agihan pusingan mengikut zon, lokasi (contoh: masjid) dan nilai RM atau kuantiti setiap penerima (contoh: 1 pek).
 2. **Pilih penerima (status Draf).** Ada dua cara:
    - **Dari agihan:** buka agihan → tab **Pilih penerima**. Senarai isi rumah aktif dikumpulkan mengikut zon dengan lajur Ketua keluarga, No KP, No HP, Umur, Pekerjaan, Pendapatan isi rumah, Per kapita (dengan panduan had: Bawah had / Atas had / Belum lengkap), Bil anak, Bil anak sekolah, Status Asnaf beserta golongan, Keadaan (contoh: IT, SU, serta keadaan lain yang dinyatakan), Borang (tarikh borang diterima), OKU, Bantuan agensi lain beserta jumlah sebulan, Bil terima bantuan dan Tarikh akhir terima. Tapis mengikut carian, zon, **Borang** (diterima / belum), **Keadaan**, **Layak sahaja** dan **Belum dipilih sahaja**, kemudian tekan **Tambah**. Penapis Keadaan boleh menanda lebih daripada satu; isi rumah yang mempunyai **mana-mana** keadaan ditanda akan dipaparkan (contoh: tanda IT dan BT untuk semua ibu atau bapa tunggal).
-   - **Dari profil:** buka profil ahli → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
+   - **Dari profil:** buka rekod ahli → tab **Bantuan diterima** → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
 
    Sistem menolak isi rumah yang tidak memenuhi syarat pemilihan, berada di luar zon agihan, tidak aktif atau melebihi had penerima. Sebab penolakan dipaparkan pada baris calon.
 3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
@@ -205,16 +272,18 @@ Jika tidak boleh membuka sistem tempatan, pastikan pelayan Node.js masih berjala
 
 Pentadbir membuka **Katalog komuniti** untuk mencipta katalog komuniti. Pilih tab **Zon komuniti**, **Jenis rumah**, **Keadaan isi rumah** atau **Pemberi bantuan**; setiap tab mempunyai borang tambah/kemas kini dan senarai rekod sendiri. Isi kod unik dalam kategori tersebut (contoh `ZON_A` untuk zon atau `TERES` untuk jenis rumah), nama dan status. Kod menggunakan huruf besar/nombor/garis bawah/sengkang. Nama/status boleh dikemas kini; kod kekal selepas dicipta. Nyahaktif pilihan yang tidak digunakan. Katalog bermula kosong supaya pentadbir boleh menggunakan zon dan jenis rumah sebenar komuniti, tanpa data contoh dimasukkan secara automatik. Pertukaran tab mengekalkan draf borang masing-masing; butang Simpan hanya menyimpan kategori tab tersebut. **Batal suntingan** mengosongkan borang tab berkenaan. Tab juga boleh ditukar menggunakan kekunci anak panah, Home dan End.
 
-Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & kebajikan** dan **Maklumat rumah & zon**, sebelum bahagian pekerjaan/majikan. Medan tambahan adalah pilihan supaya rekod lama boleh dilengkapkan secara berperingkat:
+Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & kebajikan** dan **Maklumat rumah & zon**, sebelum bahagian pekerjaan/majikan. Dalam borang Pentadbir/Petugas, bahagian **Bantuan agensi lain** dan **Penilaian kebajikan** diletakkan di bahagian bawah tab Maklumat ahli, sebelum Catatan perubahan. Selain No. pengenalan, medan tambahan adalah pilihan supaya rekod lama boleh dilengkapkan secara berperingkat:
 
-- No. pengenalan MyKad/pasport, nama panggilan, e-mel dan status perkahwinan. Nombor pengenalan disimpan sebagai teks supaya sifar awal kekal; ruang/sengkang dibuang dan huruf dijadikan huruf besar.
+- **No. pengenalan (MyKad/pasport/surat beranak)** — wajib, 5–30 huruf/nombor. Disimpan sebagai teks supaya sifar awal kekal; ruang/sengkang dibuang dan huruf dijadikan huruf besar. Nama panggilan, e-mel dan status perkahwinan adalah pilihan.
 - Pendapatan bulanan: kosong untuk belum diketahui, `0` jika tiada pendapatan. Nilai RM menerima maksimum dua tempat perpuluhan dan tidak menerima nilai negatif.
 - Status OKU: pilih Ya untuk memaparkan nombor kad, manfaat/bantuan dan nilai bantuan bulanan. Jika status bukan Ya, butiran berkaitan dikosongkan. **Manfaat/bantuan OKU** dipilih daripada JKM, Agensi Swasta, Persendirian, NGO, Tiada Bantuan atau Lain-lain; bagi Lain-lain, isi **Sila nyatakan**. Teks bebas pada rekod lama dipaparkan sebagai Lain-lain dengan keterangan asal dikekalkan.
 - Zon, jenis rumah dan nombor rujukan rumah/peta. Senarai **Kod zon** dan **Kod jenis rumah** hanya memaparkan pilihan yang aktif. Lihat [Kod zon atau jenis rumah tidak aktif](#kod-zon-atau-jenis-rumah-tidak-aktif) di bawah.
-- **Bantuan agensi lain yang diterima isi rumah:** tandakan agensi daripada [katalog pemberi bantuan](#katalog-pemberi-bantuan) (contoh: JKM, Zakat, MADA) jika isi rumah menerima bantuan berkala daripada agensi tersebut, dan isi **Jumlah bantuan agensi bulanan (RM)**. Satu isi rumah boleh menerima lebih daripada satu (contoh: RM500 Zakat dan RM500 JKM = RM1000). Medan ini boleh diisi oleh pemohon sendiri.
+- **Bantuan agensi lain yang diterima isi rumah:** tandakan agensi daripada [katalog pemberi bantuan](#katalog-pemberi-bantuan) (contoh: JKM, Zakat, MADA) jika isi rumah menerima bantuan berkala daripada agensi tersebut, kemudian isi amaun **RM sebulan** di sebelah agensi itu. Medan amaun hanya boleh diisi selepas agensi ditandakan; *LAIN · Lain-lain* sentiasa di hujung senarai. **Jumlah bantuan agensi bulanan** di bahagian atas dikira secara automatik dan tidak boleh ditaip (contoh: RM500 Zakat + RM500 JKM = RM1,000). Membuang tanda agensi turut membuang amaunnya daripada jumlah. Medan ini boleh diisi oleh pemohon sendiri.
+  - Rekod lama yang hanya mempunyai jumlah tanpa pecahan agensi mengekalkan jumlah tersebut, dengan nota *Isi amaun setiap agensi untuk mengira semula*. Sebaik sahaja satu amaun diisi, jumlah dikira semula daripada amaun agensi.
+  - Senarai penerima agihan memaparkan amaun setiap agensi (contoh *JKM RM 300.00*) serta jumlah sebulan.
 - Latitud dan longitud mesti diisi bersama-sama atau dikosongkan kedua-duanya. Julat latitud −90 hingga 90 dan longitud −180 hingga 180. Koordinat tidak ditentukan secara automatik daripada alamat.
 
-Ahli keluarga turut mempunyai medan pengenalan, nama panggilan, e-mel, status perkahwinan, pendapatan dan OKU masing-masing. Rumah/zon merujuk isi rumah ahli utama. Semakan rekod berganda kini turut membandingkan nombor pengenalan, termasuk nama berbeza dan padanan ahli utama dengan ahli keluarga. Semak identiti sebelum menggunakan pengesahan rekod berasingan.
+Ahli keluarga turut mempunyai medan pengenalan (wajib), no. telefon, nama panggilan, e-mel, status perkahwinan, pendapatan dan OKU masing-masing. Rumah/zon merujuk isi rumah ahli utama. Untuk peraturan nombor pengenalan sama dan amaran nama, rujuk [Semakan rekod berganda](#semakan-rekod-berganda).
 
 Ahli menggunakan **Profil saya → Kemaskini → Hantar untuk kelulusan** seperti biasa. Pentadbir dapat membandingkan medan baharu dengan rekod rasmi sebelum meluluskan. Perubahan keluarga, rumah atau pendapatan daripada portal tidak terus menggantikan rekod rasmi.
 
@@ -262,7 +331,7 @@ Setiap baris keluarga mempunyai pilihan **Tinggal bersama ahli utama?**:
 
 Pilihan ini tersedia dalam pendaftaran penduduk, borang pentadbir/petugas dan portal ahli. Borang meminta pilihan Ya/Tidak sebelum menyimpan keluarga. Rekod lama kekal **belum diisi** sehingga disemak; sistem tidak menganggap keluarga lama tinggal bersama.
 
-Perubahan oleh ahli memerlukan pengesahan penghantaran dan kelulusan pentadbir, termasuk pertukaran status kediaman atau alamat keluarga. Pentadbir boleh melihat butiran dalam semakan perubahan dan semakan pendaftaran. Laporan keluarga/CSV mempunyai status tinggal bersama, medan alamat berasingan dan alamat kediaman yang digunakan. Bilangan keluarga masih merujuk semua rekod keluarga yang dipautkan, bukan jumlah orang yang tinggal serumah sahaja.
+Perubahan oleh ahli memerlukan pengesahan penghantaran dan kelulusan pentadbir, termasuk pertukaran status kediaman atau alamat keluarga. Pentadbir boleh melihat butiran dalam semakan perubahan dan semakan pendaftaran. Laporan keluarga/CSV mempunyai status tinggal bersama, medan alamat berasingan dan alamat kediaman yang digunakan. Bilangan keluarga masih merujuk semua rekod keluarga yang dipautkan, bukan jumlah orang yang tinggal serumah sahaja. Tekan lencana bilangan keluarga dalam direktori untuk melihat senarai keluarga mengikut status kediaman (rujuk bahagian 5, *Senarai keluarga dalam direktori*).
 
 ## Pertukaran ketua isi rumah
 

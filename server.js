@@ -11,14 +11,14 @@ import {initializeKhairat,khairatRoutes} from './khairat.js';
 import {initializeDeaths,deathRoutes,deathLabels,deceasedAccount} from './deaths.js';
 import http from 'node:http';
 import {initializeHeadChanges,headChangeRoutes,pendingHeadChange} from './household-head-changes.js';
-import {familyIdentity} from './family-identities.js';
+import {familyIdentity,familyAudit,stampFamilyAudit,auditActor} from './family-identities.js';
 import {normalizeFamilyResidence} from './public/family-residence.js';
 import {initializeHousing,housingCatalog,housingRoutes,readHousing,checkHousing} from './housing.js';
 import {normalizeResident} from './public/resident-fields.js';
 import {fullBackupRoute} from './full-backup-route.js';
 import {dashboardData} from './dashboard.js';
 import {initializeAidRequests,aidRequestRoutes} from './aid-requests.js';
-import { runtimeConfig,clientAddress } from './runtime-config.js';
+import { runtimeConfig,clientAddress,identityNumberRequired } from './runtime-config.js';
 const runtime=runtimeConfig();
 import { DatabaseSync } from './sqlite.js';
 import { randomBytes } from 'node:crypto';
@@ -29,7 +29,7 @@ import { migrateAddress, migrateMemberDetails, migrateMemberStatus, migrateEmplo
 import { formatAddress } from './public/address.js';
 import { normalizeEducation } from './public/education.js';
 import { normalizeMemberDetails, memberDetailFields } from './public/member-details.js';
-import { memberColumns, digest, duplicateMatches, createBackup, readBackup } from './data-tools.js';
+import { memberColumns, digest, duplicateMatches, identityConflicts, identityConflictMessage, createBackup, readBackup } from './data-tools.js';
 import { initializeRegistrations,registrationRoutes,publicRegistrationRoutes,readRegistrations,registrationColumns } from './registrations.js';
 import { initializeCommunity,communityRoutes,communityState as bulletinState,readCommunity } from './community.js';
 import { reportRoute } from './reports.js';
@@ -70,6 +70,9 @@ function revokeSessions(userId) {
   for(const [key,session] of sessions) if(session.userId===userId) { sessions.delete(key);restorePreviews.delete(key); }
 }
 function duplicateWarning(res, member, input, excludedId) {
+  // No. pengenalan berganda disekat terus; tiada pilihan "simpan sebagai rekod berasingan".
+  const conflicts=identityConflicts(member,allMembers(),excludedId);
+  if(conflicts.length){json(res,409,{error:identityConflictMessage(conflicts),code:'IDENTITY_CONFLICT',conflicts});return true;}
   const matches=duplicateMatches(member,allMembers(),excludedId);
   const confirmation=digest({member,matches});
   if (matches.length && input.duplicateConfirmation!==confirmation) {
@@ -85,7 +88,7 @@ async function body(req, limit=262144) {
   const raw=Buffer.concat(chunks).toString('utf8');
   try { return JSON.parse(raw); } catch { throw Error('Format data tidak sah.'); }
 }
-function validate(input,{catalog=true,existingMember=null,housingBase=existingMember}={}) {
+function validate(input,{catalog=true,existingMember=null,housingBase=existingMember,keepFamilyAudit=false,requireIdentity=false}={}) {
   const text = (v, max = 200) => { if (typeof v !== 'string' || v.length > max) throw Error('Maklumat tidak sah atau terlalu panjang.'); return v.trim(); };
   const name = text(input.name), phone = text(input.phone, 30);
   const addressParts = {
@@ -104,7 +107,10 @@ function validate(input,{catalog=true,existingMember=null,housingBase=existingMe
   const household = input.household.map(person => {
     const name = text(person.name), relationship = text(person.relationship, 30);
     if (!name || !['Pasangan','Anak','Ibu','Bapa','Penjaga','Lain-lain'].includes(relationship)) throw Error('Lengkapkan nama dan hubungan ahli keluarga.');
-    return {name, relationship,...familyIdentity(person,existingFamily), birthDate: date(person.birthDate), ...normalizeEducation(person),...normalizeFamilyResidence(person),...(Object.keys(person).some(k=>['identificationNumber','nickname','email','maritalStatus','monthlyIncome','disabilityStatus','disabilityCardNumber','disabilityBenefit','disabilityIncome'].includes(k))?normalizeResident(person):{})};
+    const familyPhone = person.phone===undefined ? undefined : text(person.phone, 30);
+    if (familyPhone && !/^[+\d\s()-]{7,30}$/.test(familyPhone)) throw Error('Sila masukkan nombor telefon ahli keluarga yang sah.');
+    const identity = familyIdentity(person,existingFamily);
+    return {name, relationship,...identity,...(familyPhone===undefined?{}:{phone:familyPhone}), birthDate: date(person.birthDate), ...normalizeEducation(person),...normalizeFamilyResidence(person),...(Object.keys(person).some(k=>['identificationNumber','nickname','email','maritalStatus','monthlyIncome','disabilityStatus','disabilityCardNumber','disabilityBenefit','disabilityIncome'].includes(k))?normalizeResident(person):{}),...familyAudit({...person,...identity},existingFamily,keepFamilyAudit)};
   });
   const keys=household.map(p=>p.personKey).filter(Boolean);if(new Set(keys).size!==keys.length)throw Error('Maklumat identiti keluarga berulang dalam borang.');
   const isActive=input.isActive ?? 1;
@@ -113,6 +119,11 @@ function validate(input,{catalog=true,existingMember=null,housingBase=existingMe
   if(deactivatedAt && !Number.isFinite(Date.parse(deactivatedAt))) throw Error('Tarikh nyahaktif tidak sah.');
   const inactivityReason=isActive===0 ? text(input.inactivityReason ?? '',500) : '';
   const details=normalizeMemberDetails(input);if(catalog)checkHousing(db,details,housingBase);
+  if(requireIdentity){
+    if(!details.identificationNumber)throw Error('Sila isi No. pengenalan (MyKad/pasport/surat beranak) ahli utama.');
+    const missing=household.filter(p=>!p.identificationNumber).map(p=>p.name);
+    if(missing.length)throw Error(`Sila isi No. pengenalan (MyKad/pasport/surat beranak) bagi ahli keluarga: ${missing.join(', ')}.`);
+  }
   return {name, phone, address, ...addressParts, ...details, birthDate:date(input.birthDate), gender, occupation:text(input.occupation || ''), household,isActive,deactivatedAt,inactivityReason};
 }
 const staticFiles = {'/':['index.html','text/html'], '/daftar':['registration.html','text/html'], '/daftar/':['registration.html','text/html'], '/registration.js':['registration.js','text/javascript'], '/registrations-ui.js':['registrations-ui.js','text/javascript'], '/portal-ui.js':['portal-ui.js','text/javascript'], '/dashboard-ui.js':['dashboard-ui.js','text/javascript'], '/security-ui.js':['security-ui.js','text/javascript'], '/task-hub-ui.js':['task-hub-ui.js','text/javascript'], '/member-history-ui.js':['member-history-ui.js','text/javascript'], '/data-quality-ui.js':['data-quality-ui.js','text/javascript'], '/backup-monitor-ui.js':['backup-monitor-ui.js','text/javascript'], '/portal-aid.js':['portal-aid.js','text/javascript'], '/asnaf-settings-ui.js':['asnaf-settings-ui.js','text/javascript'], '/administration-ui.js':['administration-ui.js','text/javascript'], '/khairat-ui.js':['khairat-ui.js','text/javascript'], '/deaths-ui.js':['deaths-ui.js','text/javascript'], '/head-changes-ui.js':['head-changes-ui.js','text/javascript'], '/ui-icons.js':['ui-icons.js','text/javascript'], '/navigation.js':['navigation.js','text/javascript'], '/app.js':['app.js','text/javascript'], '/reports-ui.js':['reports-ui.js','text/javascript'], '/acknowledgement-status.js':['acknowledgement-status.js','text/javascript'], '/aid-acknowledgements-ui.js':['aid-acknowledgements-ui.js','text/javascript'], '/aid-ui.js':['aid-ui.js','text/javascript'], '/aid-campaigns-ui.js':['aid-campaigns-ui.js','text/javascript'], '/password-tools.js':['password-tools.js','text/javascript'], '/form-state.js':['form-state.js','text/javascript'], '/age.js':['age.js','text/javascript'], '/address.js':['address.js','text/javascript'], '/education.js':['education.js','text/javascript'], '/family-residence.js':['family-residence.js','text/javascript'], '/resident-fields.js':['resident-fields.js','text/javascript'], '/phase-one-ui.js':['phase-one-ui.js','text/javascript'], '/member-details.js':['member-details.js','text/javascript'], '/style.css':['style.css','text/css']};
@@ -211,7 +222,7 @@ const server = http.createServer(async (req,res) => {
       const input=await body(req,10*1024*1024);
       if(db.prepare('SELECT id FROM aid_acknowledgements LIMIT 1').get())return json(res,409,{error:'Pengakuan bantuan memerlukan sandaran/pemulihan penuh SQLite. Pemulihan JSON disekat supaya bukti dan sejarah tidak hilang.'});
       if(db.prepare('SELECT id FROM aid_campaigns LIMIT 1').get())return json(res,409,{error:'Agihan bantuan memerlukan sandaran/pemulihan penuh SQLite. Pemulihan JSON disekat supaya senarai penerima dan kelulusan JK tidak hilang.'});
-      const records=readBackup(input,row=>validate(row,{catalog:false})), aid=readAidBackup(input,records), aidTypes=readAidTypes(input),registrations=readRegistrations(input,records,row=>validate(row,{catalog:false})),community=readCommunity(input),housing=readHousing(input), current=allMembers();
+      const records=readBackup(input,row=>validate(row,{catalog:false,keepFamilyAudit:true})), aid=readAidBackup(input,records), aidTypes=readAidTypes(input),registrations=readRegistrations(input,records,row=>validate(row,{catalog:false})),community=readCommunity(input),housing=readHousing(input), current=allMembers();
       if(input.version===1 && allAid().length) return json(res,409,{error:'Sandaran lama tidak mengandungi bantuan. Gunakan sandaran versi baharu supaya rekod bantuan tidak hilang.'});
       if(input.version<3 && allAidTypes().length) return json(res,409,{error:'Sandaran lama tidak mengandungi jenis bantuan. Gunakan sandaran versi terkini supaya senarai jenis bantuan tidak hilang.'});
       const typeIds=new Set(aidTypes.map(type=>type.id));
@@ -271,10 +282,10 @@ const server = http.createServer(async (req,res) => {
       return json(res,200,{ok:true,records:preview.records.length,safetyBackup});
     }
     if (path === '/api/members' && req.method === 'POST') {
-      const input=await body(req), m = validate(input), now = new Date().toISOString(), reason=historyReason(input);
+      const input=await body(req), m = validate(input,{requireIdentity:identityNumberRequired()}), now = new Date().toISOString(), reason=historyReason(input);
       if(duplicateWarning(res,m,input)) return;
       const columns = ['name','phone','birthDate','gender','occupation','address','household','createdAt','updatedAt','address1','address2','district','postcode','state','country',...memberDetailFields];
-      const record = {...m,household:JSON.stringify(m.household),createdAt:now,updatedAt:now};
+      const record = {...m,household:JSON.stringify(stampFamilyAudit(m.household,[],auditActor(user),now)),createdAt:now,updatedAt:now};
       const result = withAudit(db,user,'Daftar ahli','ahli',null,()=>{const result=db.prepare(`INSERT INTO members (${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...columns.map(key=>record[key]));recordMemberChange(db,user,'Daftar ahli',null,db.prepare('SELECT * FROM members WHERE id=?').get(Number(result.lastInsertRowid)),{reason});return result;});
       return json(res,201,{id:Number(result.lastInsertRowid)});
     }
@@ -302,11 +313,11 @@ const server = http.createServer(async (req,res) => {
       return json(res,200,{ok:true,safetyBackup});
     }
     if (match && req.method === 'PUT') {
-      const input=await body(req), previous=db.prepare('SELECT * FROM members WHERE id=?').get(Number(match[1])), m = validate(input,{existingMember:previous});
+      const input=await body(req), previous=db.prepare('SELECT * FROM members WHERE id=?').get(Number(match[1])), m = validate(input,{existingMember:previous,requireIdentity:identityNumberRequired()});
       if(!db.prepare('SELECT id FROM members WHERE id=?').get(Number(match[1]))) return json(res,404,{error:'Rekod tidak ditemui.'});
       if(duplicateWarning(res,m,input,Number(match[1]))) return;
       const columns = ['name','phone','birthDate','gender','occupation','address','household','updatedAt','address1','address2','district','postcode','state','country',...memberDetailFields];
-      const record = {...m,household:JSON.stringify(m.household),updatedAt:new Date().toISOString()};
+      const savedAt=new Date().toISOString(), record = {...m,household:JSON.stringify(stampFamilyAudit(m.household,JSON.parse(previous?.household||'[]'),auditActor(user),savedAt)),updatedAt:savedAt};
       const reason=historyReason(input);
       const result = withAudit(db,user,'Kemas kini ahli / keluarga','ahli',Number(match[1]),()=>{const result=db.prepare(`UPDATE members SET ${columns.map(key=>`${key}=?`).join(',')} WHERE id=?`).run(...columns.map(key=>record[key]),Number(match[1]));recordMemberChange(db,user,'Kemas kini ahli / keluarga',previous,db.prepare('SELECT * FROM members WHERE id=?').get(previous.id),{reason});return result;});
       return json(res,result.changes ? 200 : 404,result.changes ? {ok:true} : {error:'Rekod tidak ditemui.'});

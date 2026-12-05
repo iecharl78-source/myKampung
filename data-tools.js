@@ -4,6 +4,20 @@ import { createHash } from 'node:crypto';
 export const memberColumns = ['id','name','phone','birthDate','gender','occupation','address','household','createdAt','updatedAt','address1','address2','district','postcode','state','country','employmentStatus','educationLevel','studyLevel','employerName','employerAddress','employerPhone','employerAddress1','employerAddress2','employerDistrict','employerPostcode','employerState','employerCountry','isActive','deactivatedAt','inactivityReason','identityKey','householdKey',...residentFields,...housingFields,...welfareFields];
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const nameKey = value => value.normalize('NFKC').toLocaleLowerCase('ms').replace(/[^\p{L}\p{N}]/gu,'');
+// Nama ringkas/separa: semua perkataan nama sendiri yang lebih pendek wujud sebagai perkataan penuh dalam nama sendiri yang lain
+// (contoh "Afi" dan "Afi Zahin"). Hanya nama sendiri dibandingkan, iaitu sebelum bin/binti/a/l/a/p/anak, supaya
+// bapa "Abu" tidak dipadankan dengan anak "Ali Bin Abu". Nama yang sama sepenuhnya disemak berasingan.
+const patronymic=new Set(['bin','binti','bt','bte','anak']);
+export const nameWords = value => {
+  const words=String(value||'').normalize('NFKC').toLocaleLowerCase('ms').replace(/\ba\s*\/\s*[lp]\b/gu,' bin ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const cut=words.findIndex(w=>patronymic.has(w));return cut===-1?words:words.slice(0,cut);
+};
+export function partialNameMatch(a,b){
+  if(nameKey(a||'')===nameKey(b||''))return false;
+  const [short,long]=[nameWords(a),nameWords(b)].sort((x,y)=>x.length-y.length);
+  if(!short.length)return false;
+  const words=new Set(long);return short.every(w=>words.has(w));
+}
 export const phoneKey = value => {
   let digits=value.replace(/\D/g,'');
   if (digits.startsWith('0060')) digits=digits.slice(2);
@@ -41,12 +55,35 @@ export function duplicateMatches(member, records, excludedId) {
       matches.push(familyMatch(candidate,person,row));
     }
   }
+  const partialReasons=(a,b)=>['Nama hampir sama (nama ringkas/separa) — semak identiti',...(a.birthDate&&b.birthDate?[a.birthDate===b.birthDate?'Tarikh lahir sama':'Tarikh lahir berbeza']:[])];
+  // Nama ringkas/separa dalam borang yang sama sentiasa diberi amaran.
+  for(let i=0;i<candidates.length;i++) for(let j=i+1;j<candidates.length;j++) if(partialNameMatch(candidates[i].name,candidates[j].name)) matches.push({...familyMatch(candidates[i],candidates[j]),reasons:partialReasons(candidates[i],candidates[j])});
+  // Isi rumah lain: hanya jika tarikh lahir juga sama, untuk mengelakkan amaran palsu bagi nama biasa.
+  for(const candidate of candidates)if(candidate.birthDate)for(const row of others)for(const person of people(row))if(person.birthDate===candidate.birthDate&&(candidate.index!==-1||person.index!==-1)&&partialNameMatch(candidate.name,person.name))matches.push({...familyMatch(candidate,person,row),reasons:partialReasons(candidate,person)});
   for(let i=0;i<candidates.length;i++) for(let j=i+1;j<candidates.length;j++) {
     if(nameKey(candidates[i].name)===nameKey(candidates[j].name)||(candidates[i].identificationNumber&&candidates[i].identificationNumber===candidates[j].identificationNumber)) matches.push({...familyMatch(candidates[i],candidates[j]),...(nameKey(candidates[i].name)!==nameKey(candidates[j].name)?{reasons:['Nombor pengenalan sama — semak identiti']}:{})});
   }
   for(const candidate of candidates)if(candidate.identificationNumber)for(const row of others)for(const person of people(row))if(candidate.identificationNumber===person.identificationNumber&&nameKey(candidate.name)!==nameKey(person.name)&&(candidate.index!==-1||person.index!==-1))matches.push({...familyMatch(candidate,person,row),reasons:['Nombor pengenalan sama — semak identiti']});
   return matches;
 }
+// No. pengenalan yang sama dengan individu lain (dalam borang ini atau rekod lain) ialah sekatan, bukan amaran:
+// nombor yang sama bermaksud orang yang sama. Nombor telah dinormalkan (tanpa ruang/sengkang, huruf besar).
+export function identityConflicts(member, records, excludedId) {
+  const people=record=>[{...record,role:'Ahli utama'},...(record.household||[]).map((person,index)=>({...person,role:`Ahli keluarga ${index+1}`}))];
+  const candidates=people(member).filter(p=>p.identificationNumber), conflicts=[];
+  const owners=new Map();
+  for(const row of records.filter(r=>r.id!==excludedId))for(const person of people(row))if(person.identificationNumber){if(!owners.has(person.identificationNumber))owners.set(person.identificationNumber,[]);owners.get(person.identificationNumber).push({row,person});}
+  // Pengecualian: individu yang sama boleh tercatat dalam dua isi rumah jika salah satu catatan ialah ahli keluarga
+  // yang tidak tinggal bersama (contoh anak yang sudah berkahwin: "Tinggal berasingan" di rumah ibu bapa, ahli utama
+  // atau pasangan di rumah sendiri). Amaran nama sama masih dipaparkan oleh duplicateMatches.
+  const livesElsewhere=p=>p.livesWithMember==='Tidak';
+  for(const candidate of candidates)for(const {row,person} of owners.get(candidate.identificationNumber)||[])
+    if(!livesElsewhere(candidate)&&!livesElsewhere(person))conflicts.push({identificationNumber:candidate.identificationNumber,id:row.id,context:`${candidate.role}: ${candidate.name} — sama dengan ${person.role}: ${person.name} dalam isi rumah ${row.name} (#${row.id})`});
+  for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++)if(candidates[i].identificationNumber===candidates[j].identificationNumber)
+    conflicts.push({identificationNumber:candidates[i].identificationNumber,id:null,context:`${candidates[i].role}: ${candidates[i].name} — sama dengan ${candidates[j].role}: ${candidates[j].name} dalam borang ini`});
+  return conflicts;
+}
+export const identityConflictMessage=conflicts=>`No. pengenalan berganda — rekod tidak boleh disimpan. ${conflicts.map(c=>`${c.identificationNumber}: ${c.context}`).join('; ')}. Semak semula nombor tersebut atau buang rekod yang berganda.`;
 export function createBackup(members,aid,aidTypes,registrations,community,housing) {
   const contents={format:'myKampung-members',version:housing!==undefined?8:community!==undefined?5:registrations!==undefined?4:aidTypes!==undefined?3:aid===undefined?1:2,createdAt:new Date().toISOString(),members,...(aid===undefined?{}:{aid}),...(aidTypes===undefined?{}:{aidTypes}),...(registrations===undefined?{}:{registrations}),...(community===undefined?{}:{community}),...(housing===undefined?{}:{housing})};
   const backup={...contents,checksum:digest(contents)};

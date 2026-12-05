@@ -15,6 +15,9 @@ export function runtimeConfig(env=process.env) {
   const proxyHeader={'1':'x-real-ip',passenger:'!~passenger-client-address'}[env.TRUST_PROXY]||'';
   return {publicOrigin,secureCookie,trustProxy:Boolean(proxyHeader),proxyHeader};
 }
+// No. pengenalan wajib bagi ahli utama dan keluarga semasa simpan/hantar borang. Hidup secara lalai;
+// hanya REQUIRE_IDENTITY_NUMBER=0 mematikannya (digunakan oleh ujian lama yang tidak mengisi nombor).
+export const identityNumberRequired=(env=process.env)=>env.REQUIRE_IDENTITY_NUMBER!=='0';
 export function clientAddress(req,config) {
   const supplied=config.proxyHeader?req.headers[config.proxyHeader]:undefined;
   if(config.trustProxy && typeof supplied==='string' && isIP(supplied)) return supplied;
