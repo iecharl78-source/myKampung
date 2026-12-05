@@ -100,7 +100,7 @@ Borang ahli dibahagikan kepada tab:
 
 | Tab | Kandungan | Butang Simpan |
 |---|---|---|
-| **Maklumat ahli** | Maklumat diri, alamat, pengenalan, rumah & zon, pekerjaan, majikan, kemudian **Bantuan agensi lain** dan **Penilaian kebajikan** di bahagian bawah | Ya |
+| **Maklumat ahli** | Maklumat diri, pengenalan & kebajikan, alamat kediaman, rumah & zon, pekerjaan, majikan, kemudian **Bantuan agensi lain** dan **Penilaian kebajikan** di bahagian bawah | Ya |
 | **Ahli keluarga** (bilangan) | Senarai keluarga dan butang **Tambah keluarga** | Ya |
 | **Bantuan diterima** (bilangan) | Rekod bantuan diterima ahli dan keluarga sahaja | Tiada (bantuan disimpan melalui butangnya sendiri) |
 
@@ -114,11 +114,24 @@ Borang ahli dibahagikan kepada tab:
 ### Mengisi borang
 
 - Isi nama, telefon dan tarikh lahir. Umur dikira secara automatik.
+- Bahagian **Maklumat pengenalan & kebajikan** (No. pengenalan, nama panggilan, e-mel, status perkahwinan, pendapatan dan OKU) berada terus di atas **Alamat kediaman**.
 - **No. pengenalan (MyKad/pasport/surat beranak)** wajib bagi ahli utama dan setiap ahli keluarga. Rekod lama yang belum mempunyai nombor perlu dilengkapkan sebelum isi rumah itu boleh disimpan semula.
 - Alamat mempunyai Alamat 1, Alamat 2, Daerah, Poskod, Negeri dan Negara. Poskod boleh dikosongkan jika belum diketahui. Negeri/daerah sahaja tidak menentukan satu poskod yang pasti; semak cadangan sebelum menggunakannya.
 - Isi pekerjaan dan pendidikan. Maklumat majikan adalah pilihan; alamatnya juga menggunakan medan berasingan.
 - **Tambah keluarga** untuk pasangan/anak/tanggungan. Lengkapkan hubungan, tarikh lahir jika diketahui dan status pekerjaan. Jika pelajar, pilih tahap pendidikan dan tahap pengajian universiti yang berkaitan. **No. telefon** ahli keluarga adalah pilihan; jika diisi, gunakan 7–30 aksara (nombor, ruang, +, - atau tanda kurung).
 - **Padam** pada baris keluarga membuangnya daripada borang; simpan perubahan untuk mengesahkan rekod rasmi.
+
+### Susunan direktori ahli
+
+Penapis di bahagian atas: **Zon** (Semua, setiap zon dalam katalog, atau *Belum diisi*), **Status ahli**, **Status Asnaf** dan kotak carian. Carian memadankan nama, nama panggilan, telefon, alamat, kod zon dan ID peta.
+
+| Lajur | Kandungan |
+|---|---|
+| **Ahli komuniti** | Nama, nama panggilan, telefon, nombor ahli dan umur |
+| **Asnaf & khairat** | Status Asnaf dan panduan had, diikuti status **keahlian khairat** tahun semasa (dipaparkan kepada pengguna yang mempunyai akses modul Khairat) |
+| **Alamat** | Zon dan ID peta (contoh **Zon B (003)**), alamat, jenis kediaman dan butang **Lihat di Google Maps** |
+| **Pekerjaan & pendapatan** | Pekerjaan/jawatan, status pekerjaan dan pendapatan bulanan (*Belum diketahui* jika kosong, *Tiada pendapatan* jika 0) |
+| **Keluarga**, **Bantuan diterima**, **Status** | Seperti sebelum ini |
 
 ### Senarai keluarga dalam direktori
 
@@ -222,6 +235,10 @@ Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti �
 - **Nyahaktif** pemberi yang tidak digunakan lagi. Ia tidak lagi ditawarkan untuk pilihan baharu, tetapi kekal pada rekod lama.
 - **Nama pemberi lama yang belum dipadankan:** bahagian di bawah senarai pemberi memaparkan nama yang ditaip dalam jenis bantuan, agihan atau rekod bantuan tetapi belum ada dalam katalog, bersama bilangan rekod. Tekan **Tambah ke katalog** untuk mengisi borang (kod dicadangkan daripada huruf awal nama), semak kod dan simpan. Jenis bantuan lama yang pemberinya belum dipadankan dipaparkan sebagai *(nama lama)* semasa disunting.
 
+### Senarai jenis bantuan
+
+Senarai jenis bantuan memaparkan **Tarikh dicipta** sebagai lajur pertama dan disusun daripada yang terbaharu. Gunakan penapis **Status** (Semua / Aktif / Tidak aktif), **Dicipta dari** dan **Dicipta hingga**, serta kotak carian (nama, kategori atau pemberi). Bilangan yang dipaparkan berbanding jumlah keseluruhan ditunjukkan di bawah senarai.
+
 ### Tetapan agihan pada jenis bantuan
 
 Borang jenis bantuan (Pentadbir) mempunyai tiga medan tambahan. Nilainya menjadi nilai lalai apabila agihan baharu dicipta, dan boleh diubah pada agihan itu sendiri:
@@ -244,10 +261,33 @@ Bahagian **Bantuan → Agihan & senarai penerima** digunakan untuk agihan berjad
    - **Dari profil:** buka rekod ahli → tab **Bantuan diterima** → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
 
    Sistem menolak isi rumah yang tidak memenuhi syarat pemilihan, berada di luar zon agihan, tidak aktif atau melebihi had penerima. Sebab penolakan dipaparkan pada baris calon.
-3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
+
+   **Penerima sebenar:** agihan dipilih mengikut isi rumah, tetapi orang yang menerima boleh ialah ketua isi rumah atau **ahli keluarga** (contoh: isteri atau anak). Dalam tab **Penerima dipilih**, lajur **Penerima** mempunyai pilihan nama setiap ahli isi rumah yang masih hidup. Penerima boleh ditukar sehingga penerimaan direkodkan. Nama, No. KP dan No. HP penerima itu digunakan pada senarai tandatangan, kad jemputan dan rekod bantuan diterima (penerima: keluarga).
+3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai penuh (JK)** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
 4. **Luluskan (Pentadbir).** Tekan **Luluskan (JK)** dan isi catatan kelulusan, contohnya tarikh mesyuarat. Nama pelulus dan tarikh direkodkan. Jika senarai perlu diubah, gunakan **Kembalikan ke Draf**.
 5. **Rekod penerimaan.** Selepas lulus, tanda penerima yang hadir, pilih tarikh diterima dan tekan **Rekod penerimaan bagi yang ditanda**. Setiap penerimaan menjadi rekod bantuan diterima biasa (penerima: isi rumah) dan dipaparkan dalam senarai bantuan, profil ahli, laporan dan pengakuan penerimaan.
 6. **Tandakan selesai (Pentadbir)** apabila tempoh agihan tamat. Agihan yang belum merekod sebarang penerimaan boleh **Dibatalkan**. Senarai penerima kekal untuk rujukan.
+
+**Kunci selepas Selesai:** agihan berstatus **Selesai** dipaparkan dengan ikon kunci 🔒 pada senarai dan maklumat agihan. Nama agihan, maklumat lain, senarai penerima dan pilihan penerima tidak lagi boleh diubah. Dokumen masih boleh **ditambah** (contohnya senarai bertandatangan yang diterima kemudian) tetapi tidak boleh dibuang.
+
+**Dokumen agihan:** bahagian **Dokumen agihan** dalam maklumat agihan menerima fail PDF, JPG atau PNG (maksimum 5 MB):
+
+| Jenis dokumen | Bila dimuat naik |
+|---|---|
+| **Delivery Order / dokumen terima barang** | Bila-bila masa (jika ada), contohnya semasa bantuan/stok diterima daripada pemberi |
+| **Senarai penerima bertandatangan** | Selepas agihan diluluskan JK, biasanya selepas majlis agihan |
+
+Tekan **Muat turun** untuk membuka dokumen. Dokumen boleh dibuang sebelum agihan Selesai.
+
+**Cetakan:**
+
+| Butang | Kandungan |
+|---|---|
+| **Cetak senarai penuh (JK)** | Semua lajur profil isi rumah untuk mesyuarat JK (A4 melintang) |
+| **Cetak senarai tandatangan** | Bil, **Nama penerima**, **No. KP**, **No. HP**, **Zon** dan ruang **Tandatangan** sahaja (A4 menegak). Jika penerima ahli keluarga, hubungan dengan ketua dicatat di bawah nama. |
+| **Cetak kad jemputan (A5)** | Satu kad A5 bagi setiap penerima: pemberi dan lokasi, **No. Bilangan**, nama agihan, nama dan No. KP penerima, **Tarikh** (dengan hari), **Tempat**, **Masa** serta ruang *Disahkan oleh*. |
+
+Nombor pada senarai tandatangan sama dengan **No. Bilangan** pada kad jemputan. Isi **Masa agihan** (contoh *4.30 petang*) dan **Lokasi** dalam borang agihan supaya kad lengkap. Dalam dialog cetak pelayar, pilih saiz kertas **A5** jika pencetak tidak menukarnya secara automatik.
 
 Semua tindakan agihan direkodkan dalam sejarah tindakan. Ahli yang berada dalam senarai agihan tidak boleh dipadam; gunakan Nyahaktif.
 
@@ -307,7 +347,7 @@ Jika tidak boleh membuka sistem tempatan, pastikan pelayan Node.js masih berjala
 
 Pentadbir membuka **Katalog komuniti** untuk mencipta katalog komuniti. Pilih tab **Zon komuniti**, **Jenis rumah**, **Keadaan isi rumah** atau **Pemberi bantuan**; setiap tab mempunyai borang tambah/kemas kini dan senarai rekod sendiri. Isi kod unik dalam kategori tersebut (contoh `ZON_A` untuk zon atau `TERES` untuk jenis rumah), nama dan status. Kod menggunakan huruf besar/nombor/garis bawah/sengkang. Nama/status boleh dikemas kini; kod kekal selepas dicipta. Nyahaktif pilihan yang tidak digunakan. Katalog bermula kosong supaya pentadbir boleh menggunakan zon dan jenis rumah sebenar komuniti, tanpa data contoh dimasukkan secara automatik. Pertukaran tab mengekalkan draf borang masing-masing; butang Simpan hanya menyimpan kategori tab tersebut. **Batal suntingan** mengosongkan borang tab berkenaan. Tab juga boleh ditukar menggunakan kekunci anak panah, Home dan End.
 
-Borang ahli utama dan pendaftaran penduduk mempunyai **Maklumat pengenalan & kebajikan** dan **Maklumat rumah & zon**, sebelum bahagian pekerjaan/majikan. Dalam borang Pentadbir/Petugas, bahagian **Bantuan agensi lain** dan **Penilaian kebajikan** diletakkan di bahagian bawah tab Maklumat ahli, sebelum Catatan perubahan. Selain No. pengenalan, medan tambahan adalah pilihan supaya rekod lama boleh dilengkapkan secara berperingkat:
+Borang ahli utama, portal ahli dan pendaftaran penduduk memaparkan **Maklumat pengenalan & kebajikan** terus di atas **Alamat kediaman**, manakala **Maklumat rumah & zon** kekal sebelum bahagian pekerjaan/majikan. Dalam borang Pentadbir/Petugas, bahagian **Bantuan agensi lain** dan **Penilaian kebajikan** diletakkan di bahagian bawah tab Maklumat ahli, sebelum Catatan perubahan. Selain No. pengenalan, medan tambahan adalah pilihan supaya rekod lama boleh dilengkapkan secara berperingkat:
 
 - **No. pengenalan (MyKad/pasport/surat beranak)** — wajib, 5–30 huruf/nombor. Disimpan sebagai teks supaya sifar awal kekal; ruang/sengkang dibuang dan huruf dijadikan huruf besar. Nama panggilan, e-mel dan status perkahwinan adalah pilihan.
 - Pendapatan bulanan: kosong untuk belum diketahui, `0` jika tiada pendapatan. Nilai RM menerima maksimum dua tempat perpuluhan dan tidak menerima nilai negatif.
@@ -435,6 +475,19 @@ Untuk meluluskan, muat turun dan semak sijil kematian serta kadar pada tuntutan.
 Gunakan carian nama si mati/waris/ID dan penapis status. Ringkasan jumlah **Diluluskan belum dibayar** serta **Dibayar** mengikut rekod yang sedang ditapis. Rekod khairat diasingkan daripada bantuan biasa dan tidak menambah bilangan bantuan dalam direktori.
 
 Fasa ini menyokong satu bayaran penuh bagi tuntutan, tanpa ansuran, pembatalan, suntingan kelulusan/bayaran atau pengiraan baki tabung/yuran ahli. Semak jumlah, waris dan rujukan sebelum mengesahkan. Semua borang dikunci semasa permintaan diproses. Gunakan **sandaran penuh SQLite** untuk memindahkan tuntutan, keputusan, bayaran dan akaun; JSON versi 8 tidak mengandungi jadual khairat.
+
+## Keahlian khairat
+
+Keahlian khairat meliputi **seluruh isi rumah** dan diperbaharui **setiap tahun**. Yuran dibayar di luar sistem; sistem merekod permohonan dan pengesahan bayaran.
+
+Kad **Keahlian khairat** di bahagian atas halaman Khairat kematian memaparkan jubin ringkasan tahun semasa (Ahli aktif, Menunggu pengesahan, Tamat tempoh, Bukan ahli dan Yuran tahunan), diikuti tetapan yuran (Pentadbir) dan **Senarai permohonan** dengan penapis status dan carian. Ahli hanya melihat status isi rumah sendiri.
+
+1. **Tetapkan yuran (Pentadbir):** buka **Khairat kematian → Keahlian khairat**, isi **Yuran keahlian tahunan (RM)** dan tekan **Simpan yuran**. Permohonan tidak boleh dihantar selagi yuran belum ditetapkan. Permohonan sedia ada mengekalkan yuran asal.
+2. **Ahli memohon:** melalui menu Khairat kematian, tekan **Mohon / perbaharui keahlian**, pilih tahun semasa atau tahun hadapan, isi tarikh, kaedah dan nombor resit/rujukan bayaran, kemudian hantar.
+3. **Petugas/Pentadbir merekod di kaunter:** tekan **Rekod permohonan keahlian** dan pilih ahli utama. Tahun lepas (sehingga 5 tahun) boleh direkod untuk sejarah. Pentadbir boleh menandakan *luluskan keahlian terus* jika yuran diterima sendiri.
+4. **Pengesahan (Pentadbir):** permohonan menunggu muncul dalam senarai dan Pusat tugasan. Tekan **Sahkan bayaran & luluskan** selepas menyemak yuran, atau **Tolak** dengan sebab.
+
+Status keahlian dalam lajur **Asnaf & khairat** di Direktori ahli dikira bagi tahun semasa: *Ahli khairat aktif*, *Menunggu pengesahan*, *Tamat tempoh* (pernah aktif tetapi belum diperbaharui) atau *Bukan ahli khairat*. Tuntutan khairat kematian bagi isi rumah yang bukan ahli aktif pada tahun kematian masih boleh dihantar, tetapi ditandakan dengan amaran untuk semakan pentadbir.
 
 ## Sijil kematian sebagai dokumen sokongan
 

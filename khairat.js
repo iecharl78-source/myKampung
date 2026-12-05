@@ -1,6 +1,7 @@
 import {initializeKhairatReceipts,validateReceipt,storeReceipt,receiptRoute} from './khairat-receipts.js';
 import {initializeKhairatSupport,khairatSupportRoutes,validateCertificate,storeCertificate} from './khairat-support.js';
 import {withAudit,verifyPassword} from './accounts.js';
+import {initializeKhairatMembership,khairatMembershipRoutes} from './khairat-membership.js';
 import {notify} from './community.js';
 import {todayInMalaysia} from './public/age.js';
 
@@ -15,17 +16,18 @@ export function initializeKhairat(db){
  paymentDate TEXT NOT NULL DEFAULT '',paymentMethod TEXT NOT NULL DEFAULT '',paymentReference TEXT NOT NULL DEFAULT '',paymentNote TEXT NOT NULL DEFAULT '',paidBy TEXT NOT NULL DEFAULT '',paidAt TEXT NOT NULL DEFAULT '',
  createdAt TEXT NOT NULL,updatedAt TEXT NOT NULL);
  CREATE UNIQUE INDEX IF NOT EXISTS one_open_khairat_claim ON khairat_claims(deathRecordId) WHERE status IN('pending','approved','paid');`);
- initializeKhairatSupport(db);initializeKhairatReceipts(db);
+ initializeKhairatSupport(db);initializeKhairatReceipts(db);initializeKhairatMembership(db);
 }
 const text=(v,label,max=200)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error(`Sila isi ${label} (maksimum ${max} aksara).`);return v.trim();};
 export function khairatAmount(value){if(typeof value!=='string'||!/^\d{1,8}(\.\d{1,2})?$/.test(value))throw Error('Maklumat jumlah khairat mesti dalam RM dengan maksimum dua tempat perpuluhan.');const [whole,fraction='']=value.split('.'),cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(cents<=0)throw Error('Maklumat jumlah khairat mesti lebih daripada sifar.');return cents;}
 function ownHouse(db,user){return user.role==='ahli'?db.prepare('SELECT householdKey FROM members WHERE id=?').get(user.memberId)?.householdKey:null;}
-const joined=`SELECT c.*,d.personName,d.birthDate,d.deathDate,coalesce(f.fileName,dc.fileName) certificateName,coalesce(f.byteLength,dc.byteLength) certificateSize,(SELECT fileName FROM khairat_receipts WHERE claimId=c.id) receiptName,d.note deathNote,d.status deathStatus,CASE WHEN f.claimId IS NOT NULL THEN 'claim' ELSE 'death' END certificateSource FROM khairat_claims c JOIN death_records d ON d.id=c.deathRecordId LEFT JOIN khairat_documents f ON f.claimId=c.id LEFT JOIN death_documents dc ON dc.deathRecordId=d.id`;
+const joined=`SELECT c.*,d.personName,d.birthDate,d.deathDate,coalesce(f.fileName,dc.fileName) certificateName,coalesce(f.byteLength,dc.byteLength) certificateSize,(SELECT fileName FROM khairat_receipts WHERE claimId=c.id) receiptName,d.note deathNote,d.status deathStatus,(SELECT count(*)>0 FROM khairat_memberships km WHERE km.householdKey=c.householdKey AND km.status='approved' AND km.year=CAST(substr(d.deathDate,1,4) AS INTEGER)) membershipActive,CASE WHEN f.claimId IS NOT NULL THEN 'claim' ELSE 'death' END certificateSource FROM khairat_claims c JOIN death_records d ON d.id=c.deathRecordId LEFT JOIN khairat_documents f ON f.claimId=c.id LEFT JOIN death_documents dc ON dc.deathRecordId=d.id`;
 export async function khairatRoutes({req,res,path,user,db,json,body,isSessionActive}){
  if(receiptRoute({req,res,path,user,db,json}))return true;
+ if(await khairatMembershipRoutes({req,res,path,user,db,json,body,isSessionActive}))return true;
  if(await khairatSupportRoutes({req,res,path,user,db,json,body,isSessionActive}))return true;
  if(path==='/api/khairat/options'&&req.method==='GET'){
-  const own=ownHouse(db,user);json(res,200,db.prepare(`SELECT d.id,d.personName,d.deathDate,d.householdKey,(SELECT fileName FROM death_documents WHERE deathRecordId=d.id) certificateName,c.status claimStatus FROM death_records d LEFT JOIN khairat_claims c ON c.deathRecordId=d.id AND c.status IN('pending','approved','paid') WHERE d.status='approved' ${user.role==='ahli'?'AND d.householdKey=?':''} ORDER BY d.id DESC`).all(...(user.role==='ahli'?[own||'']:[])));return true;
+  const own=ownHouse(db,user);json(res,200,db.prepare(`SELECT d.id,d.personName,d.deathDate,d.householdKey,(SELECT fileName FROM death_documents WHERE deathRecordId=d.id) certificateName,c.status claimStatus,(SELECT count(*)>0 FROM khairat_memberships km WHERE km.householdKey=d.householdKey AND km.status='approved' AND km.year=CAST(substr(d.deathDate,1,4) AS INTEGER)) membershipActive FROM death_records d LEFT JOIN khairat_claims c ON c.deathRecordId=d.id AND c.status IN('pending','approved','paid') WHERE d.status='approved' ${user.role==='ahli'?'AND d.householdKey=?':''} ORDER BY d.id DESC`).all(...(user.role==='ahli'?[own||'']:[])));return true;
  }
  if(path==='/api/khairat'&&req.method==='GET'){
   const own=ownHouse(db,user);json(res,200,db.prepare(joined+(user.role==='ahli'?' WHERE c.householdKey=?':'')+' ORDER BY c.id DESC').all(...(user.role==='ahli'?[own||'']:[])));return true;
