@@ -235,6 +235,10 @@ Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti �
 - **Nyahaktif** pemberi yang tidak digunakan lagi. Ia tidak lagi ditawarkan untuk pilihan baharu, tetapi kekal pada rekod lama.
 - **Nama pemberi lama yang belum dipadankan:** bahagian di bawah senarai pemberi memaparkan nama yang ditaip dalam jenis bantuan, agihan atau rekod bantuan tetapi belum ada dalam katalog, bersama bilangan rekod. Tekan **Tambah ke katalog** untuk mengisi borang (kod dicadangkan daripada huruf awal nama), semak kod dan simpan. Jenis bantuan lama yang pemberinya belum dipadankan dipaparkan sebagai *(nama lama)* semasa disunting.
 
+### Senarai jenis bantuan
+
+Senarai jenis bantuan memaparkan **Tarikh dicipta** sebagai lajur pertama dan disusun daripada yang terbaharu. Gunakan penapis **Status** (Semua / Aktif / Tidak aktif), **Dicipta dari** dan **Dicipta hingga**, serta kotak carian (nama, kategori atau pemberi). Bilangan yang dipaparkan berbanding jumlah keseluruhan ditunjukkan di bawah senarai.
+
 ### Tetapan agihan pada jenis bantuan
 
 Borang jenis bantuan (Pentadbir) mempunyai tiga medan tambahan. Nilainya menjadi nilai lalai apabila agihan baharu dicipta, dan boleh diubah pada agihan itu sendiri:
@@ -257,10 +261,33 @@ Bahagian **Bantuan → Agihan & senarai penerima** digunakan untuk agihan berjad
    - **Dari profil:** buka rekod ahli → tab **Bantuan diterima** → **＋ Tambah ke agihan** → pilih agihan berstatus Draf.
 
    Sistem menolak isi rumah yang tidak memenuhi syarat pemilihan, berada di luar zon agihan, tidak aktif atau melebihi had penerima. Sebab penolakan dipaparkan pada baris calon.
-3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
+
+   **Penerima sebenar:** agihan dipilih mengikut isi rumah, tetapi orang yang menerima boleh ialah ketua isi rumah atau **ahli keluarga** (contoh: isteri atau anak). Dalam tab **Penerima dipilih**, lajur **Penerima** mempunyai pilihan nama setiap ahli isi rumah yang masih hidup. Penerima boleh ditukar sehingga penerimaan direkodkan. Nama, No. KP dan No. HP penerima itu digunakan pada senarai tandatangan, kad jemputan dan rekod bantuan diterima (penerima: keluarga).
+3. **Hantar untuk kelulusan JK.** Senarai pendek dikunci dan berstatus **Menunggu kelulusan JK**. Gunakan **Cetak senarai penuh (JK)** untuk mesyuarat. Cetakan mengandungi lajur tandatangan dan ruang *Disediakan oleh* / *Disahkan JK*.
 4. **Luluskan (Pentadbir).** Tekan **Luluskan (JK)** dan isi catatan kelulusan, contohnya tarikh mesyuarat. Nama pelulus dan tarikh direkodkan. Jika senarai perlu diubah, gunakan **Kembalikan ke Draf**.
 5. **Rekod penerimaan.** Selepas lulus, tanda penerima yang hadir, pilih tarikh diterima dan tekan **Rekod penerimaan bagi yang ditanda**. Setiap penerimaan menjadi rekod bantuan diterima biasa (penerima: isi rumah) dan dipaparkan dalam senarai bantuan, profil ahli, laporan dan pengakuan penerimaan.
 6. **Tandakan selesai (Pentadbir)** apabila tempoh agihan tamat. Agihan yang belum merekod sebarang penerimaan boleh **Dibatalkan**. Senarai penerima kekal untuk rujukan.
+
+**Kunci selepas Selesai:** agihan berstatus **Selesai** dipaparkan dengan ikon kunci 🔒 pada senarai dan maklumat agihan. Nama agihan, maklumat lain, senarai penerima dan pilihan penerima tidak lagi boleh diubah. Dokumen masih boleh **ditambah** (contohnya senarai bertandatangan yang diterima kemudian) tetapi tidak boleh dibuang.
+
+**Dokumen agihan:** bahagian **Dokumen agihan** dalam maklumat agihan menerima fail PDF, JPG atau PNG (maksimum 5 MB):
+
+| Jenis dokumen | Bila dimuat naik |
+|---|---|
+| **Delivery Order / dokumen terima barang** | Bila-bila masa (jika ada), contohnya semasa bantuan/stok diterima daripada pemberi |
+| **Senarai penerima bertandatangan** | Selepas agihan diluluskan JK, biasanya selepas majlis agihan |
+
+Tekan **Muat turun** untuk membuka dokumen. Dokumen boleh dibuang sebelum agihan Selesai.
+
+**Cetakan:**
+
+| Butang | Kandungan |
+|---|---|
+| **Cetak senarai penuh (JK)** | Semua lajur profil isi rumah untuk mesyuarat JK (A4 melintang) |
+| **Cetak senarai tandatangan** | Bil, **Nama penerima**, **No. KP**, **No. HP**, **Zon** dan ruang **Tandatangan** sahaja (A4 menegak). Jika penerima ahli keluarga, hubungan dengan ketua dicatat di bawah nama. |
+| **Cetak kad jemputan (A5)** | Satu kad A5 bagi setiap penerima: pemberi dan lokasi, **No. Bilangan**, nama agihan, nama dan No. KP penerima, **Tarikh** (dengan hari), **Tempat**, **Masa** serta ruang *Disahkan oleh*. |
+
+Nombor pada senarai tandatangan sama dengan **No. Bilangan** pada kad jemputan. Isi **Masa agihan** (contoh *4.30 petang*) dan **Lokasi** dalam borang agihan supaya kad lengkap. Dalam dialog cetak pelayar, pilih saiz kertas **A5** jika pencetak tidak menukarnya secara automatik.
 
 Semua tindakan agihan direkodkan dalam sejarah tindakan. Ahli yang berada dalam senarai agihan tidak boleh dipadam; gunakan Nyahaktif.
 

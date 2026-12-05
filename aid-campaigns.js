@@ -6,6 +6,7 @@ import {deathLabels} from './deaths.js';
 import {validateAid,distributionTypes,selectionRules,maxRecipientsValue,normalizeSelectionRule} from './aid.js';
 import {todayInMalaysia,calculateAge} from './public/age.js';
 import {checkProvider} from './housing.js';
+import {initializeAidCampaignDocuments,aidCampaignDocumentRoutes,listDocuments} from './aid-campaign-documents.js';
 
 export const campaignStatuses={draft:'Draf',submitted:'Menunggu kelulusan JK',approved:'Diluluskan JK',completed:'Selesai',cancelled:'Dibatalkan'};
 const schoolLevels=['Sekolah rendah','Sekolah menengah'];
@@ -17,6 +18,10 @@ export function initializeAidCampaigns(db){
  // Tarikh masuk bantuan (stok/dana diterima daripada pemberi).
  if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name==='arrivalDate'))db.exec("ALTER TABLE aid_campaigns ADD COLUMN arrivalDate TEXT NOT NULL DEFAULT ''");
  db.exec("UPDATE aid_campaigns SET selectionRule='Biasa' WHERE selectionRule='Umum'");
+ // Masa majlis agihan (untuk kad jemputan) dan penerima sebenar dalam isi rumah ('' = ketua isi rumah, atau personKey ahli keluarga).
+ if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name==='eventTime'))db.exec("ALTER TABLE aid_campaigns ADD COLUMN eventTime TEXT NOT NULL DEFAULT ''");
+ if(!db.prepare('PRAGMA table_info(aid_campaign_participants)').all().some(c=>c.name==='recipientKey'))db.exec("ALTER TABLE aid_campaign_participants ADD COLUMN recipientKey TEXT NOT NULL DEFAULT ''");
+ initializeAidCampaignDocuments(db);
 }
 
 const text=(value,max=200)=>{if(value==null)value='';if(typeof value!=='string'||value.length>max)throw Error('Maklumat agihan tidak sah atau terlalu panjang.');return value.trim();};
@@ -40,7 +45,7 @@ export function validateCampaign(input,type,previous=null){
  const amountCents=cents(input.amount);let quantity=null,unit=text(input.unit,50);
  if(input.quantity!==''&&input.quantity!=null){if(!/^\d+(\.\d{1,3})?$/.test(String(input.quantity))||Number(input.quantity)<=0||Number(input.quantity)>1000000)throw Error('Maklumat kuantiti setiap penerima mesti lebih daripada sifar.');quantity=Number(input.quantity);if(!unit)throw Error('Sila isi unit bantuan, contohnya pek atau bakul.');}else unit='';
  if(amountCents===null&&quantity===null)throw Error('Sila isi nilai RM atau kuantiti yang diterima setiap penerima.');
- return {aidTypeId:type.id,title,provider,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients===undefined?type.maxRecipients:input.maxRecipients),zoneCode:text(input.zoneCode,30),location:text(input.location,300),arrivalDate,startDate,endDate,amountCents,quantity,unit,notes:text(input.notes,2000)};
+ return {aidTypeId:type.id,title,provider,distributionType,selectionRule,maxRecipients:maxRecipientsValue(input.maxRecipients===undefined?type.maxRecipients:input.maxRecipients),zoneCode:text(input.zoneCode,30),location:text(input.location,300),eventTime:text(input.eventTime,50),arrivalDate,startDate,endDate,amountCents,quantity,unit,notes:text(input.notes,2000)};
 }
 
 // Kelayakan mengikut syarat pemilihan (status Asnaf penilaian jawatankuasa) dan zon agihan; senarai kosong bermaksud layak.
@@ -74,9 +79,16 @@ function context(db){
 const memberRow=(db,id)=>{const raw=db.prepare('SELECT * FROM members WHERE id=?').get(id);return raw?deathLabels(db,{...raw,household:JSON.parse(raw.household)}):null;};
 const sortRows=(a,b)=>(a.zoneCode===''?1:0)-(b.zoneCode===''?1:0)||a.zoneCode.localeCompare(b.zoneCode)||a.name.localeCompare(b.name,'ms');
 
+// Penerima sebenar: ketua isi rumah atau ahli keluarga yang masih hidup (dikenal pasti melalui personKey).
+function recipientFor(member,key){
+ const person=key?member.household.find(p=>p.personKey===key&&!p.deathDate):null;
+ return person?{recipientKey:key,recipientKind:'keluarga',recipientName:person.name,recipientBirthDate:person.birthDate||'',recipientRelationship:person.relationship||'',recipientIdentificationNumber:person.identificationNumber||'',recipientPhone:person.phone||member.phone||''}
+  :{recipientKey:'',recipientKind:'ahli',recipientName:member.name,recipientBirthDate:member.birthDate||'',recipientRelationship:'Ketua isi rumah',recipientIdentificationNumber:member.identificationNumber||'',recipientPhone:member.phone||''};
+}
+const recipientChoices=member=>[{personKey:'',name:member.name,relationship:'Ketua isi rumah'},...member.household.filter(p=>!p.deathDate&&p.personKey).map(p=>({personKey:p.personKey,name:p.name,relationship:p.relationship||''}))];
 function campaignSummary(db,row){
  const counts=db.prepare('SELECT count(*) total,count(aidId) received FROM aid_campaign_participants WHERE campaignId=?').get(row.id),type=db.prepare('SELECT title,category,isActive FROM aid_types WHERE id=?').get(row.aidTypeId);
- return {...row,statusLabel:campaignStatuses[row.status],typeTitle:type?.title||'',category:type?.category||'',participantCount:counts.total,receivedCount:counts.received};
+ return {...row,locked:row.status==='completed',statusLabel:campaignStatuses[row.status],typeTitle:type?.title||'',category:type?.category||'',participantCount:counts.total,receivedCount:counts.received};
 }
 
 export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
@@ -92,16 +104,17 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
   const input=await body(req),type=db.prepare('SELECT * FROM aid_types WHERE id=?').get(Number.isSafeInteger(input.aidTypeId)?input.aidTypeId:-1);
   if(type&&!type.isActive)throw Error('Sila pilih jenis bantuan yang aktif.');
   const record=validateCampaign(input,type);checkZone(db,record.zoneCode,null);checkProvider(db,record.provider,[type.provider]);const time=now();
-  const result=withAudit(db,user,'Cipta agihan bantuan','agihan',null,()=>db.prepare('INSERT INTO aid_campaigns(aidTypeId,title,provider,distributionType,selectionRule,maxRecipients,zoneCode,location,arrivalDate,startDate,endDate,amountCents,quantity,unit,notes,status,createdBy,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,'draft',user.username,time,time),record.title);
+  const result=withAudit(db,user,'Cipta agihan bantuan','agihan',null,()=>db.prepare('INSERT INTO aid_campaigns(aidTypeId,title,provider,distributionType,selectionRule,maxRecipients,zoneCode,location,eventTime,arrivalDate,startDate,endDate,amountCents,quantity,unit,notes,status,createdBy,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.eventTime,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,'draft',user.username,time,time),record.title);
   json(res,201,{id:Number(result.lastInsertRowid)});return true;
  }
- const match=path.match(/^\/api\/aid-campaigns\/(\d+)(?:\/(candidates|participants|status|receive)(?:\/(\d+)\/(remove))?)?$/);
+ const match=path.match(/^\/api\/aid-campaigns\/(\d+)(?:\/(candidates|participants|status|receive)(?:\/(\d+)\/(remove|recipient))?)?$/),docMatch=path.match(/^\/api\/aid-campaigns\/(\d+)\/(documents(?:\/\d+(?:\/remove)?)?)$/);
+ if(docMatch){const target=load(Number(docMatch[1]));if(!target){json(res,404,{error:'Agihan tidak ditemui.'});return true;}if(await aidCampaignDocumentRoutes({req,res,user,db,json,body,campaign:target,rest:docMatch[2]}))return true;}
  if(!match){json(res,404,{error:'Halaman tidak ditemui.'});return true;}
  const campaign=load(Number(match[1]));if(!campaign){json(res,404,{error:'Agihan tidak ditemui.'});return true;}
  const action=match[2];
  if(!action&&req.method==='GET'){
-  const ctx=context(db),participants=db.prepare('SELECT * FROM aid_campaign_participants WHERE campaignId=? ORDER BY id').all(campaign.id).map(p=>{const member=memberRow(db,p.memberId),profile=householdProfile(member,ctx);return {...profile,reasons:eligibilityReasons(campaign,member),addedBy:p.addedBy,addedAt:p.addedAt,aidId:p.aidId};}).sort(sortRows);
-  json(res,200,{campaign:campaignSummary(db,campaign),participants,thresholdCents:ctx.thresholdCents});return true;
+  const ctx=context(db),participants=db.prepare('SELECT * FROM aid_campaign_participants WHERE campaignId=? ORDER BY id').all(campaign.id).map(p=>{const member=memberRow(db,p.memberId),profile=householdProfile(member,ctx);return {...profile,...recipientFor(member,p.recipientKey),recipientChoices:recipientChoices(member),reasons:eligibilityReasons(campaign,member),addedBy:p.addedBy,addedAt:p.addedAt,aidId:p.aidId};}).sort(sortRows);
+  json(res,200,{campaign:campaignSummary(db,campaign),participants,documents:listDocuments(db,campaign.id),thresholdCents:ctx.thresholdCents});return true;
  }
  if(!action&&req.method==='PUT'){
   const input=await body(req);if(input.expectedUpdatedAt!==campaign.updatedAt){json(res,409,{error:'Agihan telah berubah. Muat semula dan semak semula.'});return true;}
@@ -111,7 +124,7 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
   const record=validateCampaign(input,type,campaign);checkZone(db,record.zoneCode,campaign.zoneCode);checkProvider(db,record.provider,[type?.provider,campaign.provider]);
   const count=db.prepare('SELECT count(*) n FROM aid_campaign_participants WHERE campaignId=?').get(campaign.id).n;
   if(record.maxRecipients!==null&&record.maxRecipients<count)throw Error(`Sila buang penerima dahulu: ${count} penerima sudah dipilih melebihi had ${record.maxRecipients}.`);
-  withAudit(db,user,'Kemas kini agihan bantuan','agihan',campaign.id,()=>db.prepare('UPDATE aid_campaigns SET aidTypeId=?,title=?,provider=?,distributionType=?,selectionRule=?,maxRecipients=?,zoneCode=?,location=?,arrivalDate=?,startDate=?,endDate=?,amountCents=?,quantity=?,unit=?,notes=?,updatedAt=? WHERE id=?').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,new Date(Math.max(Date.now(),Date.parse(campaign.updatedAt)+1)).toISOString(),campaign.id),record.title);
+  withAudit(db,user,'Kemas kini agihan bantuan','agihan',campaign.id,()=>db.prepare('UPDATE aid_campaigns SET aidTypeId=?,title=?,provider=?,distributionType=?,selectionRule=?,maxRecipients=?,zoneCode=?,location=?,eventTime=?,arrivalDate=?,startDate=?,endDate=?,amountCents=?,quantity=?,unit=?,notes=?,updatedAt=? WHERE id=?').run(record.aidTypeId,record.title,record.provider,record.distributionType,record.selectionRule,record.maxRecipients,record.zoneCode,record.location,record.eventTime,record.arrivalDate,record.startDate,record.endDate,record.amountCents,record.quantity,record.unit,record.notes,new Date(Math.max(Date.now(),Date.parse(campaign.updatedAt)+1)).toISOString(),campaign.id),record.title);
   json(res,200,{ok:true});return true;
  }
  if(action==='candidates'&&req.method==='GET'){
@@ -132,6 +145,16 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
    return db.prepare('INSERT INTO aid_campaign_participants(campaignId,memberId,addedBy,addedAt) VALUES(?,?,?,?)').run(campaign.id,member.id,user.username,now());
   },`${member.name} (#${member.id})`);
   json(res,201,{ok:true});return true;
+ }
+ if(action==='participants'&&match[4]==='recipient'&&req.method==='POST'){
+  const input=await body(req);if(!['draft','submitted','approved'].includes(campaign.status)){json(res,409,{error:'Agihan telah dikunci. Penerima tidak boleh ditukar.'});return true;}
+  const participant=db.prepare('SELECT * FROM aid_campaign_participants WHERE campaignId=? AND memberId=?').get(campaign.id,Number(match[3]));if(!participant){json(res,404,{error:'Penerima tidak ditemui dalam agihan ini.'});return true;}
+  if(participant.aidId){json(res,409,{error:'Penerimaan telah direkodkan; penerima tidak boleh ditukar.'});return true;}
+  const member=memberRow(db,participant.memberId),key=typeof input.personKey==='string'?input.personKey:'';
+  if(key&&!member.household.some(p=>p.personKey===key&&!p.deathDate))throw Error('Sila pilih ketua isi rumah atau ahli keluarga yang masih dalam isi rumah ini.');
+  const chosen=recipientFor(member,key);
+  withAudit(db,user,'Tukar penerima agihan','agihan',campaign.id,()=>db.prepare('UPDATE aid_campaign_participants SET recipientKey=? WHERE id=?').run(key,participant.id),`${member.name} (#${member.id}) → ${chosen.recipientName}`);
+  json(res,200,{ok:true});return true;
  }
  if(action==='participants'&&match[4]==='remove'&&req.method==='POST'){
   if(campaign.status!=='draft'){json(res,409,{error:'Penerima hanya boleh dibuang semasa agihan berstatus Draf.'});return true;}
@@ -161,7 +184,8 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
    const participant=db.prepare('SELECT * FROM aid_campaign_participants WHERE campaignId=? AND memberId=?').get(campaign.id,memberId);
    if(!participant)throw Error('Maklumat penerima tiada dalam senarai agihan ini.');if(participant.aidId)continue;
    const member=memberRow(db,memberId);if(member.isActive!==1)throw Error(`Sila semak ${member.name}: isi rumah tidak aktif lagi.`);
-   pending.push({participant,record:validateAid({memberId,recipientKind:'isi_rumah',title:type.title,category:type.category,provider:campaign.provider,receivedDate,amount:campaign.amountCents===null?'':(campaign.amountCents/100).toFixed(2),quantity:campaign.quantity??'',unit:campaign.unit,notes:`Agihan #${campaign.id}: ${campaign.title}`,aidTypeId:type.id},member,null)});
+   const chosen=recipientFor(member,participant.recipientKey);
+   pending.push({participant,record:validateAid({memberId,recipientKind:participant.recipientKey&&chosen.recipientKind==='keluarga'?'keluarga':'isi_rumah',recipientName:chosen.recipientName,recipientBirthDate:chosen.recipientBirthDate,title:type.title,category:type.category,provider:campaign.provider,receivedDate,amount:campaign.amountCents===null?'':(campaign.amountCents/100).toFixed(2),quantity:campaign.quantity??'',unit:campaign.unit,notes:`Agihan #${campaign.id}: ${campaign.title}`,aidTypeId:type.id},member,null)});
   }
   withAudit(db,user,'Rekod penerimaan agihan','agihan',campaign.id,()=>{const time=now();for(const {participant,record} of pending){const result=db.prepare('INSERT INTO aid_records(memberId,recipientKind,recipientName,recipientBirthDate,title,category,provider,receivedDate,amountCents,quantity,unit,notes,aidTypeId,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(record.memberId,record.recipientKind,record.recipientName,record.recipientBirthDate,record.title,record.category,record.provider,record.receivedDate,record.amountCents,record.quantity,record.unit,record.notes,record.aidTypeId,time,time);db.prepare('UPDATE aid_campaign_participants SET aidId=? WHERE id=?').run(Number(result.lastInsertRowid),participant.id);}},`${pending.length} penerima · ${receivedDate}`);
   json(res,200,{ok:true,recorded:pending.length});return true;

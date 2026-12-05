@@ -205,3 +205,23 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
 
 /* Lajur Pekerjaan & pendapatan dalam direktori ahli */
 .member-work{min-width:140px;max-width:200px}.member-work .member-occupation{display:block;font-weight:600;color:#243d37}.member-work small{display:block;margin-top:6px;font-size:11px;line-height:1.7;color:#72817b}
+/* Agihan: kunci status Selesai, dokumen agihan dan penerima sebenar */
+.status-pill .lock-icon{vertical-align:-2px}.campaign-locked{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;background:#eef6f1;border:1px solid #cfe3d7;color:#22654e;font-size:13px}
+.campaign-documents{margin:16px 0;padding:16px;border:1px solid #dce6df;border-radius:10px;background:#fbfcfb}.campaign-documents h3{margin:0 0 4px}.campaign-doc-list{list-style:none;padding:0;margin:10px 0}.campaign-doc-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #e4ebe6}.campaign-doc-actions{display:flex;gap:8px;align-items:center}.campaign-doc-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.campaign-doc-form label{flex:0 1 260px}
+.button-link{display:inline-flex;align-items:center;padding:8px 14px;border-radius:7px;text-decoration:none;font-size:13px}
+.campaign-recipient{min-width:180px;font-size:12px;padding:6px 8px}
+.aid-type-filters{margin:14px 0}
+/* Cetakan: senarai tandatangan (A4 menegak) dan kad jemputan (A5) */
+@page senarai{size:A4 portrait;margin:12mm}
+@page kad{size:A5 portrait;margin:9mm}
+@media print{
+ #campaign-print .print-sign{page:senarai}#campaign-print .print-sign h1{font-size:15px}#campaign-print .print-sign p{font-size:10px}#campaign-print .print-sign th,#campaign-print .print-sign td{font-size:11px;padding:5px}#campaign-print .print-sign td{height:34px}#campaign-print .print-sign small{font-size:9px}
+ #campaign-print .invite-card{page:kad;break-after:page;font-family:Georgia,"Times New Roman",serif;color:#000;border:1.5px solid #000;padding:9mm 8mm;min-height:180mm;display:flex;flex-direction:column}
+ #campaign-print .invite-card:last-child{break-after:auto}
+ #campaign-print .invite-card header{text-align:center;border-bottom:1px solid #000;padding-bottom:6px;margin-bottom:8px}#campaign-print .invite-card header b{display:block;font-size:15px;text-transform:uppercase}#campaign-print .invite-card header span{font-size:11px}
+ #campaign-print .invite-card p{font-size:12px;margin:6px 0}#campaign-print .invite-card .invite-no{font-size:13px}#campaign-print .invite-card h2{font-size:15px;text-align:center;text-transform:uppercase;margin:10px 0}
+ #campaign-print .invite-card .invite-name{font-size:16px;font-weight:700;text-transform:uppercase;border-bottom:1px dotted #000;padding-bottom:4px}#campaign-print .invite-card .invite-meta{font-size:11px}
+ #campaign-print .invite-card table.invite-when{width:auto;table-layout:auto;margin:8px 0}#campaign-print .invite-card .invite-when th,#campaign-print .invite-card .invite-when td{border:0;font-size:13px;padding:2px 6px 2px 0;width:auto;height:auto}
+ #campaign-print .invite-card .invite-note{font-size:11px;line-height:1.5;text-align:justify}
+ #campaign-print .invite-card footer{margin-top:auto;padding-top:10px}#campaign-print .invite-card .invite-sign{height:22mm;width:60mm;border-bottom:1px dotted #000}#campaign-print .invite-card footer small{font-size:10px}
+}
