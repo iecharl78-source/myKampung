@@ -10,7 +10,7 @@ export function normalizeDisabilityBenefit(value){
  // Teks bebas lama dikekalkan di bawah Lain-lain supaya maklumat asal tidak hilang.
  return 'Lain-lain: '+other;
 }
-export const residentLabels={identificationNumber:'No. pengenalan (MyKad/pasport)',nickname:'Nama panggilan',email:'E-mel',maritalStatus:'Status perkahwinan',monthlyIncome:'Pendapatan bulanan (RM)',disabilityStatus:'Status OKU',disabilityCardNumber:'No. kad OKU',disabilityBenefit:'Manfaat/bantuan OKU',disabilityIncome:'Nilai bantuan OKU bulanan (RM)'};
+export const residentLabels={identificationNumber:'No. pengenalan (MyKad/pasport/surat beranak)',nickname:'Nama panggilan',email:'E-mel',maritalStatus:'Status perkahwinan',monthlyIncome:'Pendapatan bulanan (RM)',disabilityStatus:'Status OKU',disabilityCardNumber:'No. kad OKU',disabilityBenefit:'Manfaat/bantuan OKU',disabilityIncome:'Nilai bantuan OKU bulanan (RM)'};
 export const housingLabels={zoneCode:'Kod zon',housingTypeCode:'Kod jenis rumah',houseReference:'No. rujukan rumah/peta',latitude:'Latitud',longitude:'Longitud'};
 export const residentFields=Object.keys(residentLabels),housingFields=Object.keys(housingLabels);
 export function normalizeResident(input){
@@ -40,7 +40,7 @@ export const asnafStatuses=['Disahkan','Siasat','Bukan asnaf'];
 export const asnafStatusLabels={disahkan:'Asnaf disahkan',siasat:'Asnaf dalam siasatan',bukan:'Bukan asnaf',belum:'Belum dinilai'};
 export const asnafStatusKey=member=>({Disahkan:'disahkan',Siasat:'siasat','Bukan asnaf':'bukan'})[member?.asnafStatus]||'belum';
 export const asnafCategories=['Fakir','Miskin','Amil','Muallaf','Riqab','Gharimin','Fisabilillah','Ibnu sabil'];
-export const welfareLabels={externalAid:'Bantuan agensi lain',externalAidMonthly:'Jumlah bantuan agensi bulanan (RM)',asnafStatus:'Status Asnaf (penilaian)',asnafCategories:'Golongan asnaf',householdConditions:'Keadaan isi rumah',householdConditionsNote:'Keadaan lain (nyatakan)',formReceivedDate:'Tarikh borang diterima'};
+export const welfareLabels={externalAid:'Bantuan agensi lain',externalAidMonthly:'Jumlah bantuan agensi bulanan (RM)',externalAidAmounts:'Amaun bantuan setiap agensi (RM)',asnafStatus:'Status Asnaf (penilaian)',asnafCategories:'Golongan asnaf',householdConditions:'Keadaan isi rumah',householdConditionsNote:'Keadaan lain (nyatakan)',formReceivedDate:'Tarikh borang diterima'};
 export const welfareFields=Object.keys(welfareLabels);
 // Medan ini hanya diisi oleh Pentadbir/Petugas; portal ahli dan pendaftaran awam tidak boleh mengubahnya.
 export const staffWelfareFields=['asnafStatus','asnafCategories','householdConditions','householdConditionsNote','formReceivedDate'];
@@ -50,6 +50,11 @@ export function normalizeWelfare(input){
  for(const code of aid)if(!/^[A-Z0-9_-]{1,30}$/.test(code))throw Error('Sila pilih bantuan agensi lain daripada katalog pemberi bantuan.');
  let externalAidMonthly=input.externalAidMonthly??'';if(typeof externalAidMonthly!=='string')externalAidMonthly=String(externalAidMonthly);externalAidMonthly=externalAidMonthly.trim();
  if(externalAidMonthly){if(!/^\d{1,8}(\.\d{1,2})?$/.test(externalAidMonthly))throw Error('Maklumat jumlah bantuan agensi bulanan mesti nilai RM tidak negatif dengan maksimum dua perpuluhan.');const [w,f='']=externalAidMonthly.split('.');externalAidMonthly=`${Number(w)}.${f.padEnd(2,'0')}`;}
+ // Amaun setiap agensi disimpan sebagai 'KOD:amaun,...'; jika ada, jumlah bulanan dikira semula daripadanya.
+ const amountsRaw=input.externalAidAmounts??'';if(typeof amountsRaw!=='string'||amountsRaw.length>2000)throw Error('Maklumat amaun bantuan agensi tidak sah.');
+ const amounts=new Map();for(const part of amountsRaw.split(',').map(p=>p.trim()).filter(Boolean)){const m=part.match(/^([A-Z0-9_-]{1,30}):(\d{1,8}(?:\.\d{1,2})?)$/);if(!m||amounts.has(m[1]))throw Error('Amaun bantuan agensi mesti nilai RM tidak negatif dengan maksimum dua perpuluhan.');if(aid.includes(m[1]))amounts.set(m[1],Math.round(Number(m[2])*100));}
+ const externalAidAmounts=[...amounts].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([code,cents])=>code+':'+(cents/100).toFixed(2)).join(',');
+ if(amounts.size){const total=[...amounts.values()].reduce((a,b)=>a+b,0);if(total>9999999999)throw Error('Jumlah bantuan agensi bulanan terlalu besar.');externalAidMonthly=(total/100).toFixed(2);}
  const asnafStatus=typeof input.asnafStatus==='string'?input.asnafStatus.trim():'';
  if(asnafStatus&&!asnafStatuses.includes(asnafStatus))throw Error('Sila pilih status Asnaf yang sah.');
  const categories=list(input,'asnafCategories',200);for(const item of categories)if(!asnafCategories.includes(item))throw Error('Sila pilih golongan asnaf daripada 8 golongan yang disediakan.');
@@ -59,7 +64,7 @@ export function normalizeWelfare(input){
  const formReceivedDate=typeof input.formReceivedDate==='string'?input.formReceivedDate.trim():'';
  if(formReceivedDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(formReceivedDate)||new Date(formReceivedDate+'T00:00:00Z').toISOString().slice(0,10)!==formReceivedDate))throw Error('Sila masukkan tarikh borang diterima yang sah.');
  if(formReceivedDate&&formReceivedDate>todayInMalaysia())throw Error('Sila masukkan tarikh borang diterima yang tidak melebihi hari ini.');
- return {externalAid:aid.sort().join(','),externalAidMonthly,asnafStatus,householdConditionsNote,formReceivedDate,
+ return {externalAid:aid.sort().join(','),externalAidMonthly,externalAidAmounts,asnafStatus,householdConditionsNote,formReceivedDate,
   // Golongan hanya bermakna jika asnaf disahkan atau dalam siasatan.
   asnafCategories:['Disahkan','Siasat'].includes(asnafStatus)?asnafCategories.filter(o=>categories.includes(o)).join(','):'',householdConditions:conditions.sort().join(',')};
 }

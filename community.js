@@ -5,7 +5,9 @@ import {acknowledgementSummary} from './aid-acknowledgements.js';
 import {recordMemberChange} from './member-history.js';
 import {deathLabels} from './deaths.js';
 import { audit,withAudit } from './accounts.js';
-import { duplicateMatches,digest } from './data-tools.js';
+import { duplicateMatches,digest,identityConflicts,identityConflictMessage } from './data-tools.js';
+import { identityNumberRequired } from './runtime-config.js';
+import { stampFamilyAudit,auditActor } from './family-identities.js';
 import { memberDetailFields } from './public/member-details.js';
 
 export function initializeCommunity(db){
@@ -54,7 +56,7 @@ export async function communityRoutes({req,res,path,user,db,json,body,validate})
     if(req.method==='PUT'){
       const input=await body(req),current=db.prepare('SELECT * FROM members WHERE id=? AND isActive=1').get(user.memberId);
       if(!current || input.expectedUpdatedAt!==current.updatedAt){json(res,409,{error:'Maklumat telah berubah. Muat semula profil sebelum menghantar.'});return true;}
-      const data=validate({...input,...staffWelfare(current)},{existingMember:current}),now=new Date().toISOString();
+      const data=validate({...input,...staffWelfare(current)},{existingMember:current,requireIdentity:identityNumberRequired()}),now=new Date().toISOString();
       if(!data.employmentStatus || data.household.some(p=>!p.employmentStatus))throw Error('Sila lengkapkan status pekerjaan ahli dan keluarga.');
       if(db.prepare("SELECT id FROM profile_requests WHERE userId=? AND status='pending'").get(user.id)){json(res,409,{error:'Permohonan anda masih menunggu semakan pentadbir.'});return true;}
       const result=withAudit(db,user,'Hantar permohonan perubahan profil','ahli',current.id,()=>{
@@ -84,10 +86,11 @@ export async function communityRoutes({req,res,path,user,db,json,body,validate})
       if(!current || current.updatedAt!==row.baseUpdatedAt || !db.prepare("SELECT id FROM users WHERE id=? AND role='ahli' AND isActive=1 AND memberId=?").get(row.userId,current.id)){json(res,409,{error:'Rekod rasmi telah berubah atau tidak aktif. Tolak permohonan ini dan minta ahli menghantar maklumat terkini.'});return true;}
       data=validate({...JSON.parse(row.data),...staffWelfare(current)},{existingMember:current});
       const records=db.prepare('SELECT * FROM members').all().map(m=>({...m,household:JSON.parse(m.household)})),matches=duplicateMatches(data,records,current.id),confirmation=digest({id:row.id,data,matches});
+      const conflicts=identityConflicts(data,records,current.id);if(conflicts.length){json(res,409,{code:'IDENTITY_CONFLICT',error:identityConflictMessage(conflicts),conflicts});return true;}
       if(matches.length&&input.duplicateConfirmation!==confirmation){json(res,409,{code:'PROFILE_DUPLICATE',error:'Rekod berpotensi berganda. Semak padanan sebelum meluluskan.',matches,confirmation});return true;}
     }
     withAudit(db,user,input.decision==='approve'?'Lulus perubahan profil':'Tolak perubahan profil','permohonan profil',row.id,()=>{
-      if(data){const columns=['name','phone','birthDate','gender','occupation','address','address1','address2','district','postcode','state','country','household',...memberDetailFields],values={...data,household:JSON.stringify(data.household)};
+      if(data){const applicant=db.prepare('SELECT fullName FROM users WHERE id=?').get(row.userId)?.fullName||'Ahli';data={...data,household:stampFamilyAudit(data.household,JSON.parse(current.household),`${applicant} · diluluskan ${auditActor(user)}`.slice(0,200),now)};const columns=['name','phone','birthDate','gender','occupation','address','address1','address2','district','postcode','state','country','household',...memberDetailFields],values={...data,household:JSON.stringify(data.household)};
         const updated=db.prepare(`UPDATE members SET ${columns.map(c=>`${c}=?`).join(',')},updatedAt=? WHERE id=? AND identityKey=? AND updatedAt=? AND isActive=1`).run(...columns.map(c=>values[c]),now,current.id,row.identityKey,row.baseUpdatedAt);
         const saved=db.prepare('SELECT * FROM members WHERE id=?').get(current.id);
         const family=saved?JSON.parse(saved.household):[];

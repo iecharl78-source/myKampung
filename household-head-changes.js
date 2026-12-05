@@ -5,7 +5,8 @@ import {notify} from './community.js';
 import {memberDetailFields} from './public/member-details.js';
 import {residentFields,welfareFields} from './public/resident-fields.js';
 import {normalizeFamilyResidence} from './public/family-residence.js';
-import {duplicateMatches,digest} from './data-tools.js';
+import {duplicateMatches,digest,identityConflicts,identityConflictMessage} from './data-tools.js';
+import {stampFamilyAudit,auditActor} from './family-identities.js';
 import {todayInMalaysia} from './public/age.js';
 export const relationships=['Pasangan','Anak','Ibu','Bapa','Penjaga','Lain-lain'];
 export function initializeHeadChanges(db){
@@ -27,7 +28,7 @@ function compose(member,input,validate){
  const map=new Map();for(const r of input.relationships){if(!r||typeof r.personKey!=='string'||map.has(r.personKey)||!relationships.includes(r.relationship))throw Error('Sila semak hubungan setiap ahli keluarga dengan ketua baharu.');map.set(r.personKey,r.relationship);}
  if(map.size!==remaining.length||remaining.some(p=>!map.has(p.personKey)))throw Error('Sila lengkapkan hubungan bagi ketua lama dan semua ahli keluarga yang kekal.');
  const clean={...member,...Object.fromEntries(memberDetailFields.map(k=>[k,''])),...Object.fromEntries(residentFields.map(k=>[k,selected[k]||''])),...Object.fromEntries(['zoneCode','housingTypeCode','houseReference','latitude','longitude',...welfareFields].map(k=>[k,member[k]||''])),name:selected.name,phone:input.newPhone,gender:input.newGender||'',birthDate:selected.birthDate,employmentStatus:selected.employmentStatus,educationLevel:selected.educationLevel||'',studyLevel:selected.studyLevel||'',occupation:'',household:remaining.map(p=>({...p,relationship:map.get(p.personKey)}))};
- return validate(clean,{housingBase:member});
+ return validate(clean,{housingBase:member,keepFamilyAudit:true});
 }
 function view(row,user){const {proposal,beforeSnapshot,oldIdentityKey,candidateKey,...rest}=row;return {...rest,proposal:JSON.parse(proposal),...(user.role==='admin'?{beforeSnapshot:JSON.parse(beforeSnapshot)}:{})};}
 export async function headChangeRoutes({req,res,path,user,db,json,body,validate,revokeSessions,isSessionActive}){
@@ -72,14 +73,15 @@ export async function headChangeRoutes({req,res,path,user,db,json,body,validate,
    if(otherPending(db,member.id)){json(res,409,{error:'Sila selesaikan permohonan profil/bantuan yang masih menunggu sebelum meluluskan.'});return true;}
    if(approvedDeath(db,row.candidateKey))throw Error('Maklumat calon ketua telah direkodkan meninggal dunia. Tolak permohonan ini.');
    const selected=member.household.find(p=>p.personKey===row.candidateKey);if(!selected||selected.livesWithMember!=='Ya')throw Error('Sila semak semula calon ketua dalam rekod rasmi.');
-   proposed=validate(JSON.parse(row.proposal),{housingBase:member});
+   proposed=validate(JSON.parse(row.proposal),{housingBase:member,keepFamilyAudit:true});
    const all=db.prepare('SELECT * FROM members').all().map(m=>({...m,household:JSON.parse(m.household)})),matches=duplicateMatches(proposed,all,member.id),confirmation=digest({id:row.id,proposed,matches});
+   const conflicts=identityConflicts(proposed,all,member.id);if(conflicts.length){json(res,409,{code:'IDENTITY_CONFLICT',error:identityConflictMessage(conflicts),conflicts});return true;}
    if(matches.length&&input.duplicateConfirmation!==confirmation){json(res,409,{code:'HEAD_CHANGE_DUPLICATE',error:'Rekod individu serupa ditemui. Semak padanan sebelum meluluskan.',matches,confirmation});return true;}
    affected.push(...db.prepare("SELECT id FROM users WHERE role='ahli' AND memberId=?").all(member.id).map(u=>u.id));
   }
   withAudit(db,user,proposed?'Lulus pertukaran ketua keluarga':'Tolak pertukaran ketua keluarga','pertukaran ketua',row.id,()=>{
    if(proposed){
-    const columns=['name','phone','birthDate','gender','occupation','address','household','address1','address2','district','postcode','state','country',...memberDetailFields],values={...proposed,household:JSON.stringify(proposed.household)};
+    const columns=['name','phone','birthDate','gender','occupation','address','household','address1','address2','district','postcode','state','country',...memberDetailFields],values={...proposed,household:JSON.stringify(stampFamilyAudit(proposed.household,member.household,auditActor(user),now))};
     db.prepare(`UPDATE members SET ${columns.map(k=>`${k}=?`).join(',')},identityKey=?,updatedAt=? WHERE id=?`).run(...columns.map(k=>values[k]),row.candidateKey,now,member.id);
     recordMemberChange(db,user,'Tukar ketua keluarga',member,db.prepare('SELECT * FROM members WHERE id=?').get(member.id),{reason:row.reason+(note?' · '+note:''),source:'head-change:'+row.id,submittedBy:row.requesterName});
     for(const id of affected){notify(db,{userId:id,title:'Pertukaran ketua keluarga diluluskan',body:'Akses akaun ahli utama lama ditamatkan. Hubungi pentadbir untuk pengurusan akses.'});db.prepare('UPDATE users SET memberId=NULL,isActive=0,updatedAt=? WHERE id=?').run(now,id);}

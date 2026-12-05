@@ -42,6 +42,7 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
     if(!profileMember) return;
     const rows=records.filter(row=>row.memberId===profileMember.id);
     $('#member-aid-add').hidden=profileMember.isActive!==1;$('#member-campaign-add').hidden=profileMember.isActive!==1||!campaigns.available();
+    if($('#editor-tab-aid-count'))$('#editor-tab-aid-count').textContent=rows.length;
     $('#member-aid-summary').textContent=`${rows.length} rekod bantuan`+` · Jumlah nilai ${money(rows.reduce((sum,row)=>sum+(row.amountCents||0),0))}`;
     $('#member-aid-list').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>BANTUAN / TARIKH</th><th>PENERIMA</th><th>PEMBERI</th><th>NILAI / KUANTITI</th><th></th></tr></thead><tbody>${rows.map(row=>`<tr><td>${esc(row.title)}<br>${esc(row.receivedDate)}</td><td>${esc(row.recipientName)}<br>${kinds[row.recipientKind]}</td><td>${esc(row.provider)}</td><td>${row.amountCents===null?'':money(row.amountCents)}<br>${row.quantity===null?'':`${row.quantity} ${esc(row.unit)}`}</td><td><button type="button" class="quiet aid-acknowledge" data-id="${row.id}">${esc(acknowledgementLabel(row))}</button><button type="button" class="quiet aid-edit" data-id="${row.id}">Lihat / edit</button>${getUser()?.role==='admin'?`<button type="button" class="quiet aid-delete" data-id="${row.id}">Padam</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Belum ada bantuan diterima yang direkodkan untuk ahli atau isi rumah ini.</p>';
     bindAidActions();

@@ -22,6 +22,7 @@ import {attachResidentFields,addFamilyResidentFields,setupHousingCatalog,houseMa
 import { setupDashboard } from './dashboard-ui.js';
 import { setupPortal } from './portal-ui.js';
 import { installFormState } from './form-state.js';
+import { familyResidenceAddress } from './family-residence.js';
 const $ = selector => document.querySelector(selector);
 let members = [], editing = null, duplicateConfirmation = '', restorePreviewToken = '', fileSelection = 0, memberAction = null;
 let currentUser=null, users=[], userAction=null, auditPage=1;
@@ -87,17 +88,48 @@ function render() {
   const query=$('#search').value.trim().toLocaleLowerCase('ms');
   const filter=$('#status-filter').value,asnafFilter=$('#asnaf-filter').value;
   const rows=members.filter(m=>(asnafFilter==='all'||asnafStatusKey(m)===asnafFilter)&&(filter==='all' || m.isActive===(filter==='active'?1:0)) && [m.name,m.phone,m.address].join(' ').toLocaleLowerCase('ms').includes(query));
-  $('#results').innerHTML=rows.length ? `<div class="table-wrap"><table><thead><tr><th>AHLI KOMUNITI</th><th>HUBUNGI</th><th>ALAMAT</th><th>KELUARGA</th><th class="aid-count-heading">BANTUAN DITERIMA</th><th>STATUS</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${rows.map(m=>`<tr><td><div class="person"><span class="avatar">${esc(m.name.charAt(0).toUpperCase())}</span><div><b>${esc(m.name)}</b>${m.deathDate?'<span class="death-badge">Meninggal dunia</span>':''}${asnafLabel(m)}<small>Ahli #${String(m.id).padStart(4,'0')} · ${esc(ageLabel(m.birthDate))}</small></div></div></td><td>${esc(m.phone)}</td><td class="address">${esc(m.address)}${houseMapLink(m)}</td><td class="family-count-cell"><span class="badge">${m.household.length} orang</span><small>Tinggal bersama: ${m.household.filter(p=>p.livesWithMember==='Ya').length}<br>Tinggal berasingan: ${m.household.filter(p=>p.livesWithMember==='Tidak').length}${m.household.some(p=>!['Ya','Tidak'].includes(p.livesWithMember)) ? `<br>Belum dinyatakan: ${m.household.filter(p=>!['Ya','Tidak'].includes(p.livesWithMember)).length}` : ''}</small></td><td class="aid-count-cell"><button type="button" class="member-aid-count badge" data-id="${m.id}" aria-label="Lihat ${aidCounts.get(m.id)?.total || 0} rekod bantuan untuk ${esc(m.name)}">${aidCounts.get(m.id)?.total || 0} bantuan</button><small>Ahli: ${aidCounts.get(m.id)?.primaryCount || 0}<br>Keluarga: ${aidCounts.get(m.id)?.familyCount || 0}<br>Isi rumah: ${aidCounts.get(m.id)?.householdCount || 0}</small></td><td><span class="badge ${m.isActive===0?'inactive-badge':''}">${m.isActive===1?'Aktif':'Tidak aktif'}</span></td><td><div class="row-actions"><button type="button" class="edit action-icon" data-id="${m.id}" title="Lihat / edit: ${esc(m.name)}" aria-label="Lihat / edit: ${esc(m.name)}">${memberActionIcon('edit')}</button><button type="button" class="member-status-action action-icon ${m.isActive===1?'deactivate-icon':'activate-icon'}" data-id="${m.id}" title="${m.isActive===1?'Nyahaktif':'Aktifkan semula'}: ${esc(m.name)}" aria-label="${m.isActive===1?'Nyahaktif':'Aktifkan semula'}: ${esc(m.name)}">${memberActionIcon(m.isActive===1?'deactivate':'activate')}</button>${currentUser?.role==='admin' ? `<button type="button" class="quiet member-history-action" data-id="${m.id}" title="Sejarah perubahan: ${esc(m.name)}">Sejarah</button><button type="button" class="member-delete-action action-icon delete-icon" data-id="${m.id}" title="Padam: ${esc(m.name)}" aria-label="Padam: ${esc(m.name)}">${memberActionIcon('delete')}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div><div class="table-footer">${rows.length} daripada ${members.length} rekod ahli</div>` : `<div class="empty"><span>⌂</span><h3>${members.length ? 'Tiada rekod untuk carian atau status ini' : 'Mulakan dengan ahli pertama'}</h3><p>${members.length ? 'Cuba carian lain atau pilih status Semua.' : 'Daftarkan ahli komuniti dan maklumat keluarga mereka.'}</p>${members.length ? '' : '<button class="secondary" id="empty-add">＋ Daftar ahli pertama</button>'}</div>`;
+  $('#results').innerHTML=rows.length ? `<div class="table-wrap"><table><thead><tr><th>AHLI KOMUNITI</th><th>HUBUNGI</th><th>ALAMAT</th><th>KELUARGA</th><th class="aid-count-heading">BANTUAN DITERIMA</th><th>STATUS</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${rows.map(m=>`<tr><td><div class="person"><span class="avatar">${esc(m.name.charAt(0).toUpperCase())}</span><div><b>${esc(m.name)}</b>${m.deathDate?'<span class="death-badge">Meninggal dunia</span>':''}${asnafLabel(m)}<small>Ahli #${String(m.id).padStart(4,'0')} · ${esc(ageLabel(m.birthDate))}</small></div></div></td><td>${esc(m.phone)}</td><td class="address">${esc(m.address)}${houseMapLink(m)}</td><td class="family-count-cell"><button type="button" class="member-family-count badge" data-id="${m.id}" aria-label="Lihat ${m.household.length} ahli keluarga ${esc(m.name)}">${m.household.length} orang</button><small>Tinggal bersama: ${m.household.filter(p=>p.livesWithMember==='Ya').length}<br>Tinggal berasingan: ${m.household.filter(p=>p.livesWithMember==='Tidak').length}${m.household.some(p=>!['Ya','Tidak'].includes(p.livesWithMember)) ? `<br>Belum dinyatakan: ${m.household.filter(p=>!['Ya','Tidak'].includes(p.livesWithMember)).length}` : ''}</small></td><td class="aid-count-cell"><button type="button" class="member-aid-count badge" data-id="${m.id}" aria-label="Lihat ${aidCounts.get(m.id)?.total || 0} rekod bantuan untuk ${esc(m.name)}">${aidCounts.get(m.id)?.total || 0} bantuan</button><small>Ahli: ${aidCounts.get(m.id)?.primaryCount || 0}<br>Keluarga: ${aidCounts.get(m.id)?.familyCount || 0}<br>Isi rumah: ${aidCounts.get(m.id)?.householdCount || 0}</small></td><td><span class="badge ${m.isActive===0?'inactive-badge':''}">${m.isActive===1?'Aktif':'Tidak aktif'}</span></td><td><div class="row-actions"><button type="button" class="edit action-icon" data-id="${m.id}" title="Lihat / edit: ${esc(m.name)}" aria-label="Lihat / edit: ${esc(m.name)}">${memberActionIcon('edit')}</button><button type="button" class="member-status-action action-icon ${m.isActive===1?'deactivate-icon':'activate-icon'}" data-id="${m.id}" title="${m.isActive===1?'Nyahaktif':'Aktifkan semula'}: ${esc(m.name)}" aria-label="${m.isActive===1?'Nyahaktif':'Aktifkan semula'}: ${esc(m.name)}">${memberActionIcon(m.isActive===1?'deactivate':'activate')}</button>${currentUser?.role==='admin' ? `<button type="button" class="quiet member-history-action" data-id="${m.id}" title="Sejarah perubahan: ${esc(m.name)}">Sejarah</button><button type="button" class="member-delete-action action-icon delete-icon" data-id="${m.id}" title="Padam: ${esc(m.name)}" aria-label="Padam: ${esc(m.name)}">${memberActionIcon('delete')}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div><div class="table-footer">${rows.length} daripada ${members.length} rekod ahli</div>` : `<div class="empty"><span>⌂</span><h3>${members.length ? 'Tiada rekod untuk carian atau status ini' : 'Mulakan dengan ahli pertama'}</h3><p>${members.length ? 'Cuba carian lain atau pilih status Semua.' : 'Daftarkan ahli komuniti dan maklumat keluarga mereka.'}</p>${members.length ? '' : '<button class="secondary" id="empty-add">＋ Daftar ahli pertama</button>'}</div>`;
   for(const cell of $('#results').querySelectorAll('.aid-count-cell,.aid-count-heading'))cell.hidden=!currentUser?.modules?.aid;
   document.querySelectorAll('.member-history-action').forEach(b=>b.onclick=()=>historyUI.openForMember(Number(b.dataset.id)).catch(e=>notice(e.message)));
   document.querySelectorAll('.edit').forEach(b=>b.onclick=()=>openEditor(members.find(m=>m.id===Number(b.dataset.id))));
+  document.querySelectorAll('.member-family-count').forEach(button=>button.onclick=()=>openFamilyList(members.find(member=>member.id===Number(button.dataset.id))));
   document.querySelectorAll('.member-aid-count').forEach(button=>button.onclick=async()=>{
-    await openEditor(members.find(member=>member.id===Number(button.dataset.id)));
-    $('#member-aid-section').scrollIntoView({block:'start',behavior:'smooth'});
+    await openEditor(members.find(member=>member.id===Number(button.dataset.id)),{tab:'aid'});
   });
   document.querySelectorAll('.member-status-action').forEach(b=>b.onclick=()=>openMemberAction('status',members.find(m=>m.id===Number(b.dataset.id))));
   document.querySelectorAll('.member-delete-action').forEach(b=>b.onclick=()=>openMemberAction('delete',members.find(m=>m.id===Number(b.dataset.id))));
   if ($('#empty-add')) $('#empty-add').onclick=()=>openEditor();
+}
+function openFamilyList(member) {
+  if(!member)return;
+  const groups=[
+    ['Tinggal bersama ahli utama',member.household.filter(p=>p.livesWithMember==='Ya')],
+    ['Tinggal berasingan',member.household.filter(p=>p.livesWithMember==='Tidak')],
+    ['Belum dinyatakan',member.household.filter(p=>!['Ya','Tidak'].includes(p.livesWithMember))]
+  ].filter(([,list],i)=>i<2||list.length);
+  const line=(value,cls='')=>value?`<span class="${cls}">${esc(value)}</span>`:'';
+  const money=v=>v===''||v==null?'':'RM '+Number(v).toLocaleString('ms-MY',{minimumFractionDigits:0,maximumFractionDigits:2});
+  const item=(p,i)=>{
+    const address=p.livesWithMember==='Tidak'?familyResidenceAddress(p,member):'';
+    const age=ageLabel(p.birthDate).replace('Umur: ','');
+    const study=p.employmentStatus==='Pelajar'?[p.educationLevel,p.studyLevel].filter(Boolean).join(' · '):'';
+    const oku=p.disabilityStatus==='Ya';
+    const when=v=>{const d=new Date(v);return v&&!Number.isNaN(d.getTime())?d.toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';};
+    return `<li class="family-record">
+      <span class="family-record-no">${i+1}</span>
+      <div class="family-record-who"><span class="avatar">${esc(String(p.name||'?').charAt(0).toUpperCase())}</span><b>${esc(p.relationship||'-')}</b></div>
+      <div class="family-record-id"><b class="family-record-name">${esc(p.name)}</b>${p.deathDate?'<span class="death-badge">Meninggal dunia</span>':''}${line(p.nickname?'('+p.nickname+')':'')}${line(p.identificationNumber)}${line(age)}${line(p.phone)}${line(p.email)}${address?`<span class="family-record-address">${esc(address)}</span>`:''}</div>
+      <div class="family-record-status">${line(p.maritalStatus||'Status perkahwinan: —','family-record-strong')}${line(p.employmentStatus||'Pekerjaan: —','family-record-strong')}${line(p.monthlyIncome!==''&&p.monthlyIncome!=null?'Pendapatan: '+money(p.monthlyIncome):'')}${line(study)}</div>
+      <div class="family-record-oku">${oku?`<span class="family-record-oku-flag">♿ OKU</span>${line(p.disabilityCardNumber)}${line(p.disabilityBenefit)}${line(p.disabilityIncome?'Bantuan: '+money(p.disabilityIncome):'')}`:''}</div>
+      <div class="family-record-audit"><span>🕒 Daftar: ${esc(when(p.createdAt)||'Tiada rekod')}</span><span>Oleh: ${esc(p.createdBy||'—')}</span><span>🕒 Kemas kini: ${esc(when(p.updatedAt)||'Belum dikemas kini')}</span><span>Oleh: ${esc(p.updatedBy||'—')}</span></div>
+    </li>`;
+  };
+  $('#family-list-title').textContent='Keluarga '+member.name;
+  $('#family-list-body').innerHTML=member.household.length
+    ? groups.map(([title,list])=>`<section class="family-list-group"><h3>${esc(title)} <span class="badge">${list.length}</span></h3>${list.length?`<ol class="family-records">${list.map(item).join('')}</ol>`:'<p class="hint">Tiada.</p>'}</section>`).join('')
+    : '<p class="hint">Tiada ahli keluarga direkodkan.</p>';
+  $('#family-list-close').onclick=()=>$('#family-list-dialog').close();
+  $('#family-list-dialog').showModal();
 }
 function familyField(person={}) {
   const row=document.createElement('div'); row.className='family-row';
@@ -130,8 +162,24 @@ function familyField(person={}) {
   };
   addFamilyResidentFields(row,person);$('#family-fields').append(row);
 }
-async function openEditor(member) {
-  editing=member?.id ?? null; $('#member-form').reset(); $('#family-fields').replaceChildren(); $('#form-error').textContent='';
+// Tab borang ahli: "profile" (maklumat ahli), "family" (ahli keluarga) atau "aid" (bantuan diterima).
+function setEditorTab(tab) {
+  const aidTab=document.querySelector('.editor-tab[data-tab="aid"]');
+  if(!['profile','family','aid'].includes(tab)||(tab==='aid'&&aidTab.hidden))tab='profile';
+  $('#member-form').dataset.tab=tab;
+  for(const button of document.querySelectorAll('.editor-tab'))button.setAttribute('aria-selected',String(button.dataset.tab===tab));
+  $('#editor').scrollTop=0;
+}
+document.querySelectorAll('.editor-tab').forEach(button=>button.onclick=()=>setEditorTab(button.dataset.tab));
+// Medan wajib dalam tab tersembunyi: buka tab tersebut supaya pelayar boleh menunjukkan medan yang perlu diisi.
+// Hanya medan tidak sah yang pertama (yang akan ditunjukkan oleh pelayar) menentukan tab.
+let invalidTabChosen=false;
+$('#member-form').addEventListener('invalid',event=>{if(invalidTabChosen)return;invalidTabChosen=true;setTimeout(()=>{invalidTabChosen=false;},0);const tab=event.target.closest('#member-family-section')?'family':event.target.closest('#member-aid-section')?'aid':'profile';if($('#member-form').dataset.tab!==tab)setEditorTab(tab);},true);
+// Bilangan ahli keluarga pada tab dikemas kini apabila baris ditambah atau dibuang.
+const updateFamilyTabCount=()=>{$('#editor-tab-family-count').textContent=$('#family-fields').querySelectorAll('.family-row').length||'';};
+new MutationObserver(updateFamilyTabCount).observe($('#family-fields'),{childList:true});
+async function openEditor(member,{tab='profile'}={}) {
+  editing=member?.id ?? null; $('#member-form').reset(); $('#family-fields').replaceChildren(); clearFormError();
   clearDuplicates();
   try{await residentUI.refresh(member||{});}catch(e){notice(e.message);return;}
   $('#editor-title').textContent=member ? 'Maklumat ahli & keluarga' : 'Daftar ahli baharu';
@@ -141,7 +189,8 @@ async function openEditor(member) {
   updateMemberEducation();
   updatePostcodes();
   updateEmployerPostcodes();
-  $('#member-form').elements.birthDate.max=todayInMalaysia(); updateMemberAge(); $('#editor').showModal();$('#member-aid-section').hidden=!currentUser.modules.aid;if(currentUser.modules.aid)return aidUI.showMember(member);
+  document.querySelector('.editor-tab[data-tab="aid"]').hidden=!(member&&currentUser.modules.aid);if($('#editor-tab-aid-count'))$('#editor-tab-aid-count').textContent='';updateFamilyTabCount();setEditorTab(tab);
+  $('#member-form').elements.birthDate.max=todayInMalaysia(); updateMemberAge(); $('#editor').showModal();$('#editor').scrollTop=0;$('#member-aid-section').hidden=!currentUser.modules.aid;if(currentUser.modules.aid)return aidUI.showMember(member);
 }
 function updateMemberAge() { $('#member-age').textContent=ageLabel($('#member-form').elements.birthDate.value); }
 const selectOptions=values=>'<option value="">Sila pilih</option>'+values.map(value=>`<option>${esc(value)}</option>`).join('');
@@ -199,19 +248,51 @@ $('#logout-cancel').onclick=()=>$('#logout-dialog').close();
 $('#logout-form').onsubmit=async event=>{event.preventDefault();$('#logout-error').textContent='';try{await api('/api/logout','POST');members=[];$('#results').replaceChildren();showLogin();notice('Anda telah log keluar.');}catch(error){if(error.status===401){showLogin();notice('Sesi telah tamat. Anda telah log keluar.');}else $('#logout-error').textContent=error.message;}};
 $('#search').oninput=render; $('#add-member').onclick=()=>openEditor();
 $('#status-filter').onchange=render;$('#asnaf-filter').onchange=render;
-$('#add-family').onclick=()=>{ if ($('#family-fields').children.length>=30) { $('#form-error').textContent='Maksimum 30 ahli keluarga.'; return; } familyField(); };
+$('#add-family').onclick=()=>{ if ($('#family-fields').children.length>=30) { showFormError('Maksimum 30 ahli keluarga.'); return; } familyField(); };
 $('#editor').addEventListener('close',()=>aidUI.clearMember());
 $('#close-editor').onclick=$('#cancel-editor').onclick=()=>$('#editor').close();
 function clearDuplicates() { duplicateConfirmation=''; $('#duplicate-warning').hidden=true; $('#duplicate-list').replaceChildren(); }
 $('#member-form').addEventListener('input',clearDuplicates);
+// Ralat simpan: kotak amaran jelas di atas butang Simpan, dengan pautan ke medan yang perlu dibetulkan jika dapat dikenal pasti.
+function clearFormError(){const box=$('#form-error');box.replaceChildren();for(const el of document.querySelectorAll('#member-form .field-error'))el.classList.remove('field-error');}
+function showFormError(message,details){
+  clearFormError();const form=$('#member-form'),box=$('#form-error');
+  const bad=[];
+  const icInputs=()=>[form.elements.identificationNumber,...document.querySelectorAll('#family-fields [data-field="identificationNumber"]')].filter(Boolean);
+  const familyIssue=/keluarga/i.test(message)&&details?.code!=='IDENTITY_CONFLICT';
+  if(details?.code==='IDENTITY_CONFLICT'){
+    // No. pengenalan berganda: tandakan medan yang nombornya sama dengan rekod lain.
+    const clash=new Set((details.conflicts||[]).map(c=>c.identificationNumber));
+    for(const input of icInputs())if(clash.has(input.value.replace(/[\s-]/g,'').toUpperCase()))bad.push(input);
+  }else{
+    // Medan ahli utama yang disemak oleh mesej "Sila isi nama, alamat dan nombor telefon yang sah."
+    if(/nama|alamat|telefon/i.test(message)&&!/keluarga|majikan/i.test(message)){
+      if(!form.elements.name.value.trim())bad.push(form.elements.name);
+      if(!form.elements.address1.value.trim())bad.push(form.elements.address1);
+      if(!/^[+\d\s()-]{7,30}$/.test(form.elements.phone.value.trim()))bad.push(form.elements.phone);
+    }
+    if(/pengenalan/i.test(message)&&/ahli utama/i.test(message)&&form.elements.identificationNumber&&!form.elements.identificationNumber.value.trim())bad.push(form.elements.identificationNumber);
+  }
+  if(familyIssue)for(const row of document.querySelectorAll('#family-fields .family-row'))for(const input of row.querySelectorAll('[data-field][required],select[data-field="livesWithMember"]'))if(!input.value.trim())bad.push(input);
+  bad.forEach(el=>el.classList.add('field-error'));
+  const text=document.createElement('div');text.className='form-error-text';
+  const title=document.createElement('strong');title.textContent='Maklumat belum dapat disimpan';
+  const body=document.createElement('span');body.textContent=message;text.append(title,body);box.append(text);
+  const target=bad[0]||(familyIssue?$('#member-family-section'):null);
+  if(target){const tab=target.closest('#member-family-section')?'family':'profile';const go=document.createElement('button');go.type='button';go.className='secondary form-error-go';go.dataset.noIcon='';
+    go.textContent=tab==='family'?'Semak tab Ahli keluarga':'Semak medan bertanda merah';
+    go.onclick=()=>{setEditorTab(tab);target.scrollIntoView({block:'center',behavior:'smooth'});if(target.focus)target.focus({preventScroll:true});};box.append(go);}
+  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('#member-form').addEventListener('input',event=>{if(event.target.classList?.contains('field-error')&&event.target.value.trim())event.target.classList.remove('field-error');});
 $('#member-form').onsubmit=async event=>{
-  event.preventDefault(); $('#save-member').disabled=true; $('#confirm-duplicate').disabled=true; $('#form-error').textContent='';
+  event.preventDefault(); $('#save-member').disabled=true; $('#confirm-duplicate').disabled=true; clearFormError();
   const data=Object.fromEntries(new FormData(event.target));
   data.household=[...document.querySelectorAll('.family-row')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.value])));
   // Pengesahan hanya dihantar melalui butang khas, bukan butang Simpan biasa.
   if(event.submitter?.id==='confirm-duplicate') data.duplicateConfirmation=duplicateConfirmation;
   try { await api(editing ? `/api/members/${editing}` : '/api/members',editing ? 'PUT' : 'POST',data); $('#editor').close(); await load(); notice('Maklumat berjaya disimpan.'); } catch(e) {
-    $('#form-error').textContent=e.message;
+    showFormError(e.message,e.details);
     if(e.details?.code==='DUPLICATE') {
       duplicateConfirmation=e.details.confirmation;
       $('#duplicate-list').innerHTML=e.details.matches.map(m=>m.kind==='family' ? `<li><b>${esc(m.context)}</b>${m.id===null ? '' : ` · ${m.isActive===0?'Isi rumah tidak aktif':'Isi rumah aktif'}`} — ${esc(m.reasons.join(', '))}</li>` : `<li><b>${esc(m.name)}</b> · #${m.id} · ${esc(m.phone)} · ${m.isActive===0?'Tidak aktif':'Aktif'} — ${esc(m.reasons.join(', '))}</li>`).join('');
@@ -375,7 +456,7 @@ const administrationUI=setupAdministration({api,getUser:()=>currentUser,showPane
 const khairatUI=setupKhairat({api,getUser:()=>currentUser,showPanel,notice,onChanged:load});
 administrationUI.mountKhairat();
 const headChangesUI=setupHeadChanges({api,getUser:()=>currentUser,showPanel,notice,onChanged:load});
-const residentUI=attachResidentFields($('#member-form'),{staff:true});
+const residentUI=attachResidentFields($('#member-form'),{staff:true,welfareBefore:$('#member-family-section')});
 const housingUI=setupHousingCatalog({api,getUser:()=>currentUser,showPanel,notice});
 const backupUI=setupBackupMonitor({api,getUser:()=>currentUser,showPanel,notice});
 const homeUI=setupDashboard({api,getUser:()=>currentUser,showPanel,notice,onBackupStatus:()=>backupUI.refreshSummary()});
@@ -386,7 +467,9 @@ const reportsUI=setupReports({api,showPanel,notice});
 const refreshPasswords=enhancePasswords();
 document.addEventListener('submit',refreshPasswords,true);
 document.addEventListener('form-idle',refreshPasswords,true);
-const changeReason=document.createElement('label');changeReason.textContent='Catatan perubahan (pilihan)';const changeReasonField=document.createElement('textarea');changeReasonField.name='changeReason';changeReasonField.maxLength=1000;changeReasonField.rows=2;changeReason.append(changeReasonField);$('#member-form .modal-footer').before(changeReason);
+const changeReason=document.createElement('label');changeReason.className='change-reason';changeReason.textContent='Catatan perubahan (pilihan)';const changeReasonField=document.createElement('textarea');changeReasonField.name='changeReason';changeReasonField.maxLength=1000;changeReasonField.rows=2;changeReason.append(changeReasonField);$('#member-form .modal-footer').before(changeReason);
+// Ralat simpan dipaparkan betul-betul di atas butang Batal/Simpan.
+$('#member-form .modal-footer').before($('#form-error'));
 const qualityUI=setupDataQuality({api,getUser:()=>currentUser,showPanel,notice,onOpenMember:async id=>{await load();const member=members.find(m=>m.id===id);if(!member)throw Error('Rekod ahli tidak lagi ditemui. Muat semula laporan.');await openEditor(member);}});
 const historyUI=setupMemberHistory({api,getUser:()=>currentUser,showPanel,notice});
 const securityUI=setupSecurity({api,getUser:()=>currentUser,showPanel,notice});

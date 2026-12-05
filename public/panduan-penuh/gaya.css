@@ -15,3 +15,5 @@ figcaption{font-size:.85rem;color:var(--mut);font-style:italic;margin-top:4px}.p
 p.top{font-size:.85rem;text-align:right;margin:20px 0 0}footer{color:var(--mut);font-size:.85rem;text-align:center;padding:0 0 40px}
 @media (max-width:640px){.hero h1{font-size:1.6rem}main{padding:4px 14px 16px}img.w70,img.w75,img.w80{width:100%}.pair img{width:48%}header.site .btn{padding:6px 9px;font-size:.8rem;white-space:nowrap}header.site .wrap{gap:8px}.brand{font-size:1rem}}
 @media print{header.site,nav.toc,p.top{display:none}main{border:0}}img.w85{width:85%}@media (max-width:640px){img.w85{width:100%}}
+
+main h3{font-size:1.02rem;margin:18px 0 6px}

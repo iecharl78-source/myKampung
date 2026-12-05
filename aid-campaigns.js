@@ -66,7 +66,7 @@ function householdProfile(member,{thresholdCents,zones,aidStats,conditions}){
   // incomeGuide ialah kiraan had per kapita (panduan sahaja); asnafStatus ialah keputusan jawatankuasa.
   incomeGuide:asnaf.state,asnafStatus:member.asnafStatus||'',asnafCategories:member.asnafCategories||'',
   conditions:(member.householdConditions||'').split(',').filter(Boolean).map(code=>({code,name:conditions.get(code)||code})),conditionsNote:member.householdConditionsNote||'',formReceivedDate:member.formReceivedDate||'',
-  externalAid:member.externalAid||'',externalAidMonthly:member.externalAidMonthly||'',aidCount:stats?.n||0,lastAidDate:stats?.last||''};
+  externalAid:member.externalAid||'',externalAidMonthly:member.externalAidMonthly||'',externalAidAmounts:member.externalAidAmounts||'',aidCount:stats?.n||0,lastAidDate:stats?.last||''};
 }
 function context(db){
  return {thresholdCents:readAsnafSettings(db).thresholdCents,zones:new Map(db.prepare('SELECT code,name FROM community_zones').all().map(z=>[z.code,z.name])),conditions:new Map(db.prepare('SELECT code,name FROM household_conditions').all().map(c=>[c.code,c.name])),aidStats:new Map(db.prepare('SELECT memberId,count(*) n,max(receivedDate) last FROM aid_records GROUP BY memberId').all().map(r=>[r.memberId,r]))};

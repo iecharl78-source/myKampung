@@ -45,6 +45,7 @@ function choose(button,label){
 const compact='.khairat-type-edit,.khairat-view,.death-view,.head-change-view,.user-status,.user-reset,.user-link,.review-profile,.aid-request-view,.registration-view,.question-view,.portal-edit-aid,.post-edit,.catalog-edit,.remove-family,.aid-edit,.aid-delete,.password-visibility';
 export function installButtonIcons(root=document){
  function enhance(button){
+  if(button.hasAttribute('data-no-icon'))return; // Butang dengan kandungan sendiri (contoh: tab dengan lencana bilangan).
   if(button.matches('.action-icon')&&!button.dataset.uiIcon)return; // Ikon direktori sedia ada mempunyai label peribadi.
   const rich=button.matches('.nav,.home-stat'),label=button.textContent.trim();if(!label)return;
   const kind=choose(button,label),iconOnly=!rich&&(button.matches(compact)||/close/.test(button.id)||label==='✕'||label==='×');
