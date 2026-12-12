@@ -232,6 +232,7 @@ Nama agensi atau pihak pemberi bantuan diseragamkan melalui **Katalog komuniti â
 | **Bantuan agensi lain** pada profil isi rumah | Kotak semak daripada katalog. |
 
 - **Menukar nama pemberi** turut mengemas kini jenis bantuan dan agihan berstatus Draf yang menggunakan nama lama. Rekod bantuan yang sudah direkod kekal dengan nama asal sebagai sejarah.
+- **Papar dalam borang:** tandakan sama ada pemberi dipaparkan dalam **Borang bantuan** (jenis bantuan, agihan, rekod bantuan dan permohonan portal), **Borang Maklumat ahli & keluarga** (Bantuan agensi lain), atau kedua-duanya. Sekurang-kurangnya satu mesti ditanda. Contoh: *Masjid Rahmani Tgk2* yang hanya memberi agihan boleh ditanda Borang bantuan sahaja supaya tidak muncul dalam senarai Bantuan agensi lain. Pemberi sedia ada dipaparkan dalam kedua-dua borang; pilihan lama pada rekod kekal walaupun borang ditukar.
 - **Nyahaktif** pemberi yang tidak digunakan lagi. Ia tidak lagi ditawarkan untuk pilihan baharu, tetapi kekal pada rekod lama.
 - **Nama pemberi lama yang belum dipadankan:** bahagian di bawah senarai pemberi memaparkan nama yang ditaip dalam jenis bantuan, agihan atau rekod bantuan tetapi belum ada dalam katalog, bersama bilangan rekod. Tekan **Tambah ke katalog** untuk mengisi borang (kod dicadangkan daripada huruf awal nama), semak kod dan simpan. Jenis bantuan lama yang pemberinya belum dipadankan dipaparkan sebagai *(nama lama)* semasa disunting.
 

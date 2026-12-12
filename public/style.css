@@ -225,3 +225,6 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
  #campaign-print .invite-card .invite-note{font-size:11px;line-height:1.5;text-align:justify}
  #campaign-print .invite-card footer{margin-top:auto;padding-top:10px}#campaign-print .invite-card .invite-sign{height:22mm;width:60mm;border-bottom:1px dotted #000}#campaign-print .invite-card footer small{font-size:10px}
 }
+/* Katalog pemberi: borang yang memaparkan pemberi */
+.provider-forms{border:1px solid #dce6df;border-radius:8px;padding:10px 16px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 24px}.provider-forms legend{font-weight:600;padding:0 6px}.provider-forms .check-line{flex-direction:row;align-items:center;margin:0}.provider-forms .check-line input{width:auto}.provider-forms .hint{margin:0}
+.form-tags{display:flex;flex-wrap:wrap;gap:4px}

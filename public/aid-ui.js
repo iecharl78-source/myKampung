@@ -14,7 +14,7 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   async function load() {
     const ticket=++generation,userId=getUser()?.id;const result=await Promise.all([api('/api/aid?acknowledgements=1'),api(getUser()?.role==='petugas'?'/api/module-households?module=aid':'/api/members'),api('/api/aid-types'),api('/api/housing/catalog')]);
     if(ticket!==generation||getUser()?.id!==userId)return false;[records,members,types]=result;providers=result[3].providers||[];
-    $('#aid-provider-options').innerHTML=providers.filter(p=>p.isActive).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+    $('#aid-provider-options').innerHTML=providers.filter(p=>p.isActive&&p.showInAid!==0).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
     onRecordsChanged(records);
     const selected=$('#aid-member-filter').value;
     $('#aid-member-filter').innerHTML='<option value="">Semua isi rumah</option>'+members.map(m=>`<option value="${m.id}">${esc(m.name)} (#${m.id})</option>`).join('');
@@ -49,7 +49,7 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   }
   function providerSelect(select,current='') {
     const known=providers.some(p=>p.name===current);
-    select.innerHTML='<option value="">Belum ditetapkan</option>'+providers.filter(p=>p.isActive||p.name===current).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.isActive?'':' (tidak aktif)'}</option>`).join('')+(current&&!known?`<option value="${esc(current)}">${esc(current)} (nama lama — padankan dalam Katalog komuniti)</option>`:'');
+    select.innerHTML='<option value="">Belum ditetapkan</option>'+providers.filter(p=>(p.isActive&&p.showInAid!==0)||p.name===current).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.isActive?'':' (tidak aktif)'}</option>`).join('')+(current&&!known?`<option value="${esc(current)}">${esc(current)} (nama lama — padankan dalam Katalog komuniti)</option>`:'');
     select.value=current;
   }
   const createdDay=value=>value?new Date(value).toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'}):'';
