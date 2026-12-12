@@ -69,6 +69,17 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   const weekly=(await (await req('/api/aid-types')).json()).find(t=>t.title==='Bantuan Jumaat');assert.equal(weekly.selectionRule,'Biasa','Umum lama ditukar kepada Biasa');assert.equal(weekly.distributionType,'Mingguan');
   const catalog2=await (await req('/api/housing/catalog')).json();assert.ok(catalog2.conditions.some(c=>c.code==='TERLANTAR'));assert.ok(['LZNK-BLN','LZNK-RMH','SWASTA','NGO','SOCSO'].every(code=>catalog2.providers.some(p=>p.code===code)));
   const type=(await (await req('/api/aid-types')).json()).find(t=>t.id===typeId);assert.equal(type.maxRecipients,2);assert.equal(type.selectionRule,'Ketat');
+  // Pilihan borang pemberi: lalai kedua-dua borang; borang bantuan sahaja tidak boleh ditanda pada Maklumat ahli, dan sebaliknya.
+  assert.ok(catalog2.providers.every(p=>p.showInAid===1&&p.showInMember===1),'pemberi sedia ada dipaparkan dalam kedua-dua borang');
+  assert.equal((await req('/api/housing/providers','POST',{code:'TIADABORANG',name:'Tiada Borang',isActive:1,showInAid:0,showInMember:0})).status,400,'sekurang-kurangnya satu borang');
+  assert.equal((await req('/api/housing/providers','POST',{code:'MRT',name:'Masjid Rahmani Tgk2',isActive:1,showInAid:1,showInMember:0})).status,201);
+  assert.equal((await req('/api/housing/providers','POST',{code:'AHLISAHAJA',name:'Ahli Sahaja',isActive:1,showInAid:0,showInMember:1})).status,201);
+  assert.equal((await req('/api/aid-types','POST',{title:'Kurma Masjid',category:'Makanan',provider:'Masjid Rahmani Tgk2',isActive:1})).status,201,'borang bantuan menerima pemberi borang bantuan');
+  assert.equal((await req('/api/aid-types','POST',{title:'Salah borang',category:'Makanan',provider:'Ahli Sahaja',isActive:1})).status,400,'pemberi Maklumat ahli sahaja ditolak dalam borang bantuan');
+  assert.equal((await req('/api/members','POST',{name:'Borang Salah',phone:'0139999997',address1:'X',country:'Malaysia',household:[],externalAid:'MRT'})).status,400,'pemberi borang bantuan sahaja ditolak dalam Maklumat ahli');
+  const mrt=(await (await req('/api/housing/catalog')).json()).providers.find(p=>p.code==='MRT');
+  assert.equal((await req('/api/housing/providers/'+mrt.id,'PUT',{code:'MRT',name:mrt.name,isActive:1,showInAid:1,showInMember:1,expectedUpdatedAt:mrt.updatedAt})).status,200);
+  assert.equal((await (await req('/api/housing/catalog')).json()).providers.find(p=>p.code==='MRT').showInMember,1);
 
   const ids={};let n=0;
   const add=async(key,extra)=>{n++;const res=await req('/api/members','POST',{name:'Ketua '+key,phone:'01300000'+String(n).padStart(2,'0'),address1:'Rumah '+key,country:'Malaysia',employmentStatus:'Tidak bekerja',household:[],...extra});assert.equal(res.status,201,await res.clone().text());ids[key]=(await res.json()).id;};

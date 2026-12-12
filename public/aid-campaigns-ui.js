@@ -45,7 +45,7 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
  }
 
  // Pemberi aktif daripada katalog, serta nilai sedia ada (contoh: pemberi jenis bantuan yang belum dipadankan).
- function providerSelect(current=''){const select=$('#campaign-form').elements.provider,known=providers.some(p=>p.name===current);select.innerHTML='<option value="">Pilih pemberi</option>'+providers.filter(p=>p.isActive||p.name===current).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.isActive?'':' (tidak aktif)'}</option>`).join('')+(current&&!known?`<option value="${esc(current)}">${esc(current)} (nama lama)</option>`:'');select.value=current;}
+ function providerSelect(current=''){const select=$('#campaign-form').elements.provider,known=providers.some(p=>p.name===current);select.innerHTML='<option value="">Pilih pemberi</option>'+providers.filter(p=>(p.isActive&&p.showInAid!==0)||p.name===current).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.isActive?'':' (tidak aktif)'}</option>`).join('')+(current&&!known?`<option value="${esc(current)}">${esc(current)} (nama lama)</option>`:'');select.value=current;}
  async function openEditor(row=null){
   editing=row;const form=$('#campaign-form');form.reset();$('#campaign-form-error').textContent='';
   try{await loadZones();}catch(e){notice(e.message);return;}
