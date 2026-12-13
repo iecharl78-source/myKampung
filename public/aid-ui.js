@@ -13,9 +13,12 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   let providers=[],records=[],members=[],types=[],editingType=null,profileMember=null,editing=null,confirmation='',deleting=null,generation=0;
   const acknowledgements=setupAidAcknowledgements({api,getUser,notice,onChanged:()=>load()});
   const campaigns=setupAidCampaigns({api,getUser,notice,onAidChanged:()=>load().catch(error=>notice(error.message))});
+  // Pintasan daripada borang Agihan baharu ke tab Jenis bantuan (pentadbir).
+  document.getElementById('campaign-new-type').onclick=()=>{document.getElementById('campaign-editor').close();selectAidTab('types');const form=document.getElementById('aid-type-form');form.scrollIntoView({block:'start'});form.elements.title.focus();notice('Cipta jenis bantuan dahulu, kemudian buka semula Agihan baharu.');};
   const cardSettings=setupAidCardSettings({api,getUser,notice}),typePager=createPager(()=>renderTypes()),recordPager=createPager(()=>render(),25);
   // Halaman Bantuan dibahagikan kepada tab: Agihan (lalai jika ada akses), Jenis bantuan, Bantuan diterima dan Tetapan kad jemputan (pentadbir).
-  const aidTabs=['campaigns','types','records','card'];let aidTab='';
+  // Susunan tab mengikut aliran: cipta jenis bantuan, kemudian agihan, rekod diterima dan tetapan kad.
+  const aidTabs=['types','campaigns','records','card'];let aidTab='';
   function tabAllowed(tab){return tab==='campaigns'?campaigns.available():tab==='card'?getUser()?.role==='admin':true;}
   function selectAidTab(tab){
     if(!tabAllowed(tab))tab=campaigns.available()?'campaigns':'records';aidTab=tab;
@@ -31,7 +34,7 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
     const selected=$('#aid-member-filter').value;
     $('#aid-member-filter').innerHTML='<option value="">Semua isi rumah</option>'+members.map(m=>`<option value="${m.id}">${esc(m.name)} (#${m.id})</option>`).join('');
     if(members.some(m=>String(m.id)===selected)) $('#aid-member-filter').value=selected;
-    render();renderTypes();renderProfile();await campaigns.load(types,providers).catch(error=>notice(error.message));selectAidTab(aidTab||'campaigns');return true;
+    render();renderTypes();renderProfile();await campaigns.load(types,providers).catch(error=>notice(error.message));selectAidTab(aidTab||(types.some(t=>t.isActive===1)?'campaigns':'types'));return true;
   }
   function render() {
     const search=$('#aid-search').value.trim().toLocaleLowerCase('ms'),memberId=$('#aid-member-filter').value,from=$('#aid-from').value,to=$('#aid-to').value;

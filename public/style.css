@@ -229,7 +229,8 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
 .provider-forms{border:1px solid #dce6df;border-radius:8px;padding:10px 16px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 24px}.provider-forms legend{font-weight:600;padding:0 6px}.provider-forms .check-line{flex-direction:row;align-items:center;margin:0}.provider-forms .check-line input{width:auto}.provider-forms .hint{margin:0}
 .form-tags{display:flex;flex-wrap:wrap;gap:4px}
 /* Agihan: ganti penerima selepas kelulusan JK */
-#campaign-replace-form{background:#fff8e8;border:1px solid #ead5a0;border-radius:8px;padding:14px;margin:10px 0}#campaign-replace-form h3{margin:0 0 6px}#campaign-replace-form label{display:block;margin-bottom:10px}#campaign-replace-form button{margin-right:8px}
+#campaign-replace-form{background:#fff8e8;border:1px solid #ead5a0;border-radius:8px;padding:14px;margin:10px 0}#campaign-replace-form h3{margin:0 0 6px}#campaign-replace-form label{display:block;margin-bottom:10px}#campaign-replace-form button{margin-right:8px}#campaign-replace-form button:disabled{opacity:.5;cursor:not-allowed}
+.campaign-replace-filters{border:1px solid #ead5a0;border-radius:8px;padding:8px 12px 2px;margin:0 0 10px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0 12px;align-items:end}.campaign-replace-filters legend{font-weight:600;padding:0 4px}#campaign-replace-form .campaign-replace-filters label.check-line{grid-column:1/-1;display:flex;flex-direction:row;justify-content:flex-start;gap:8px;align-items:center;text-align:left}#campaign-replace-form .campaign-replace-filters label.check-line input{width:auto;margin:0}#campaign-replace-count{margin:-4px 0 10px}#campaign-replace-count.warning{padding:8px 10px}@media(max-width:760px){.campaign-replace-filters{grid-template-columns:1fr}}
 .badge-replace{background:#eef3fb;color:#34558a;border-color:#d6e1f3;display:inline-block;margin-top:4px}.badge-overdue{background:#fff3e0;color:#9a5b00;border-color:#f0d6a8;display:inline-block;margin-bottom:4px}
 .campaign-replacements{margin-top:18px}.campaign-replacements h3{margin:0 0 8px}.campaign-table td .campaign-replace,.campaign-table td .campaign-card{margin:4px 4px 0 0}
 /* Bantuan: tab bahagian dan penomboran halaman senarai */
@@ -268,3 +269,6 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
 .report-columns-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:10px 0;font-size:13px;color:#5c6e62}
 @media print{body.printing-report .report-compact .report-col-extra{display:table-cell!important}body.printing-report .report-columns-bar{display:none!important}}
 #report-results th,#report-results td{padding-left:10px;padding-right:10px}#report-results th:first-child,#report-results td:first-child{padding-left:14px}#report-results .report-compact td{min-width:70px}
+.campaign-type-hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-weight:400}.campaign-type-hint button{padding:4px 8px}
+/* Senarai agihan: Buka, Nyahaktif dan Aktifkan semula */
+.campaign-row-actions{white-space:nowrap}.campaign-row-actions button{margin:2px 0 2px 4px}.campaign-inactive-reason{color:#a43e32}

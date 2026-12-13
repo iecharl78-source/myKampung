@@ -56,8 +56,9 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
  }
  function renderList(){
   const filter=$('#campaign-filter').value,rows=campaigns.filter(c=>filter==='all'||(filter==='open'?['draft','submitted','approved'].includes(c.status):c.status===filter));
-  $('#campaign-list').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>AGIHAN</th><th>TARIKH AGIHAN</th><th>ZON / SYARAT</th><th>PENERIMA</th><th>STATUS</th><th></th></tr></thead><tbody>${listPager.slice(rows).map(c=>`<tr><td><b>${esc(c.title)}</b><br><small>${esc(c.typeTitle)} · ${esc(c.provider)}${c.distributionType?' · '+esc(c.distributionType):''}</small></td><td>${date(c.startDate)}<br><small>Akhir tuntutan ${date(c.endDate)}</small></td><td>${esc(c.zoneCode||'Semua zon')}<br><small>${esc(c.selectionRule)}</small></td><td>${c.participantCount}${c.maxRecipients?' / '+c.maxRecipients:''}${c.receivedCount?`<br><small>${c.receivedCount} telah terima</small>`:''}${c.forfeitedCount?`<br><small>${c.forfeitedCount} diganti</small>`:''}</td><td>${statusPill(c)}</td><td><button type="button" class="quiet campaign-open" data-id="${c.id}">Buka</button></td></tr>`).join('')}</tbody></table></div>${listPager.footer(rows.length,'agihan')}`:'<p class="hint">Tiada agihan untuk status ini.</p>';listPager.bind($('#campaign-list'));
+  $('#campaign-list').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>AGIHAN</th><th>TARIKH AGIHAN</th><th>ZON / SYARAT</th><th>PENERIMA</th><th>STATUS</th><th></th></tr></thead><tbody>${listPager.slice(rows).map(c=>`<tr><td><b>${esc(c.title)}</b><br><small>${esc(c.typeTitle)} · ${esc(c.provider)}${c.distributionType?' · '+esc(c.distributionType):''}</small>${c.status==='cancelled'&&c.inactiveReason?`<br><small class="campaign-inactive-reason">Sebab: ${esc(c.inactiveReason)}</small>`:''}</td><td>${date(c.startDate)}<br><small>Akhir tuntutan ${date(c.endDate)}</small></td><td>${esc(c.zoneCode||'Semua zon')}<br><small>${esc(c.selectionRule)}</small></td><td>${c.participantCount}${c.maxRecipients?' / '+c.maxRecipients:''}${c.receivedCount?`<br><small>${c.receivedCount} telah terima</small>`:''}${c.forfeitedCount?`<br><small>${c.forfeitedCount} diganti</small>`:''}</td><td>${statusPill(c)}</td><td class="campaign-row-actions"><button type="button" class="quiet campaign-open" data-id="${c.id}">Buka</button>${admin()&&['draft','submitted','approved'].includes(c.status)&&!c.receivedCount?`<button type="button" class="quiet campaign-row-status" data-id="${c.id}" data-action="cancel">Nyahaktif</button>`:''}${admin()&&c.status==='cancelled'?`<button type="button" class="secondary campaign-row-status" data-id="${c.id}" data-action="reactivate">Aktifkan semula</button>`:''}</td></tr>`).join('')}</tbody></table></div>${listPager.footer(rows.length,'agihan')}`:'<p class="hint">Tiada agihan untuk status ini.</p>';listPager.bind($('#campaign-list'));
   document.querySelectorAll('.campaign-open').forEach(b=>b.onclick=()=>openDetail(Number(b.dataset.id)).catch(e=>notice(e.message)));
+  document.querySelectorAll('.campaign-row-status').forEach(b=>b.onclick=()=>changeActive(campaigns.find(c=>c.id===Number(b.dataset.id)),b.dataset.action).catch(e=>notice(e.message)));
  }
 
  // Pemberi aktif daripada katalog, serta nilai sedia ada (contoh: pemberi jenis bantuan yang belum dipadankan).
@@ -66,6 +67,7 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
   editing=row;const form=$('#campaign-form');form.reset();$('#campaign-form-error').textContent='';
   try{await loadZones();}catch(e){notice(e.message);return;}
   $('#campaign-editor-title').textContent=row?'Kemas kini agihan':'Agihan baharu';
+  $('#campaign-type-hint').hidden=!admin();
   form.elements.aidTypeId.innerHTML='<option value="">Pilih jenis bantuan</option>'+types.filter(t=>t.isActive===1||t.id===row?.aidTypeId).map(t=>`<option value="${t.id}">${esc(t.title)}${t.provider?' · '+esc(t.provider):''}${t.isActive?'':' (tidak aktif)'}</option>`).join('');
   form.elements.zoneCode.innerHTML='<option value="">Semua zon</option>'+zones.filter(z=>z.isActive||z.code===row?.zoneCode).map(z=>`<option value="${esc(z.code)}">${esc(z.code)} · ${esc(z.name)}${z.isActive?'':' (tidak aktif)'}</option>`).join('');
   providerSelect(row?.provider||'');
@@ -97,14 +99,15 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
   const c=current.campaign,draft=c.status==='draft';
   $('#campaign-title').textContent=c.title;
   const value=[c.amountCents===null?'':rm(c.amountCents/100),c.quantity===null?'':`${c.quantity} ${c.unit}`].filter(Boolean).join(' + ');
-  $('#campaign-info').innerHTML=`<div class="campaign-info-grid"><p><b>Status</b><br>${statusPill(c)}</p><p><b>Jenis bantuan</b><br>${esc(c.typeTitle)} · ${esc(c.category)}</p><p><b>Pemberi / agensi</b><br>${esc(c.provider)}</p><p><b>Tempoh penerima</b><br>${esc(c.distributionType||'—')}</p><p><b>Syarat pemilihan</b><br>${esc(c.selectionRule)}</p><p><b>Zon</b><br>${esc(c.zoneCode||'Semua zon')}</p><p><b>Tarikh masuk bantuan</b><br>${date(c.arrivalDate)}</p><p><b>Tarikh agihan</b><br>${date(c.startDate)}</p><p><b>Tarikh akhir tuntutan</b><br>${date(c.endDate)} <small>(dalaman)</small></p><p><b>Lokasi</b><br>${esc(c.location||'—')}</p><p><b>Masa agihan</b><br>${esc(c.eventTime||'—')}</p><p><b>Tajuk pada kad</b><br>${esc(c.cardTitle||'Sama dengan nama agihan')}</p><p><b>Setiap penerima</b><br>${esc(value)}</p><p><b>Penerima</b><br>${c.participantCount}${c.maxRecipients?' / '+c.maxRecipients:''} dipilih · ${c.receivedCount} telah terima${c.forfeitedCount?` · ${c.forfeitedCount} diganti`:''}</p>${c.approvedAt?`<p class="wide"><b>Kelulusan JK</b><br>${esc(c.approvalNote)} · ${esc(c.approvedBy)} · ${new Date(c.approvedAt).toLocaleDateString('ms-MY',{timeZone:'Asia/Kuala_Lumpur'})}</p>`:''}${c.notes?`<p class="wide"><b>Catatan</b><br>${esc(c.notes)}</p>`:''}</div>${c.locked?`<p class="campaign-locked">${lockIcon} Agihan selesai dan <b>dikunci</b>. Maklumat agihan dan senarai penerima tidak boleh diubah; dokumen masih boleh ditambah.</p>`:''}`;
+  $('#campaign-info').innerHTML=`<div class="campaign-info-grid"><p><b>Status</b><br>${statusPill(c)}</p><p><b>Jenis bantuan</b><br>${esc(c.typeTitle)} · ${esc(c.category)}</p><p><b>Pemberi / agensi</b><br>${esc(c.provider)}</p><p><b>Tempoh penerima</b><br>${esc(c.distributionType||'—')}</p><p><b>Syarat pemilihan</b><br>${esc(c.selectionRule)}</p><p><b>Zon</b><br>${esc(c.zoneCode||'Semua zon')}</p><p><b>Tarikh masuk bantuan</b><br>${date(c.arrivalDate)}</p><p><b>Tarikh agihan</b><br>${date(c.startDate)}</p><p><b>Tarikh akhir tuntutan</b><br>${date(c.endDate)} <small>(dalaman)</small></p><p><b>Lokasi</b><br>${esc(c.location||'—')}</p><p><b>Masa agihan</b><br>${esc(c.eventTime||'—')}</p><p><b>Tajuk pada kad</b><br>${esc(c.cardTitle||'Sama dengan nama agihan')}</p><p><b>Setiap penerima</b><br>${esc(value)}</p><p><b>Penerima</b><br>${c.participantCount}${c.maxRecipients?' / '+c.maxRecipients:''} dipilih · ${c.receivedCount} telah terima${c.forfeitedCount?` · ${c.forfeitedCount} diganti`:''}</p>${c.approvedAt?`<p class="wide"><b>Kelulusan JK</b><br>${esc(c.approvalNote)} · ${esc(c.approvedBy)} · ${new Date(c.approvedAt).toLocaleDateString('ms-MY',{timeZone:'Asia/Kuala_Lumpur'})}</p>`:''}${c.notes?`<p class="wide"><b>Catatan</b><br>${esc(c.notes)}</p>`:''}${c.status==='cancelled'?`<p class="wide"><b>Tidak aktif</b><br>${esc(c.inactiveReason||'—')}${c.inactiveBy?' · '+esc(c.inactiveBy):''}${c.inactiveAt?' · '+new Date(c.inactiveAt).toLocaleDateString('ms-MY',{timeZone:'Asia/Kuala_Lumpur'}):''}</p>`:''}</div>${c.locked?`<p class="campaign-locked">${lockIcon} Agihan selesai dan <b>dikunci</b>. Maklumat agihan dan senarai penerima tidak boleh diubah; dokumen masih boleh ditambah.</p>`:''}`;
   renderDocuments();
   const actions=[];
   if(draft)actions.push(['edit','Kemas kini','secondary'],['submit','Hantar untuk kelulusan JK','primary']);
   if(admin()&&c.status==='submitted')actions.push(['approve','Luluskan (JK)','primary']);
   if(admin()&&c.status==='approved')actions.push(['complete','Tandakan selesai','primary']);
   if(admin()&&['submitted','approved'].includes(c.status)&&!c.receivedCount)actions.push(['return','Kembalikan ke Draf','secondary']);
-  if(admin()&&['draft','submitted','approved'].includes(c.status)&&!c.receivedCount)actions.push(['cancel','Batalkan agihan','quiet']);
+  if(admin()&&['draft','submitted','approved'].includes(c.status)&&!c.receivedCount)actions.push(['cancel','Nyahaktif agihan','quiet']);
+  if(admin()&&c.status==='cancelled')actions.push(['reactivate','Aktifkan semula','primary']);
   actions.push(['print','Cetak senarai penuh (JK)','secondary'],['print-sign','Cetak senarai tandatangan','secondary'],['print-cards','Cetak kad jemputan (A5)','secondary']);
   $('#campaign-actions').innerHTML=actions.map(([key,label,cls])=>`<button type="button" class="${cls} campaign-action" data-action="${key}">${label}</button>`).join('')+(c.status==='submitted'&&!admin()?'<p class="hint">Menunggu kelulusan JK oleh pentadbir. Senarai dikunci.</p>':'');
   document.querySelectorAll('.campaign-action').forEach(b=>b.onclick=()=>action(b.dataset.action));
@@ -131,22 +134,43 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
  function replacementRows(){const f=current.forfeited||[];return f.map(r=>({from:r.recipientName,fromId:r.memberId,reason:r.forfeitReason,to:r.replacedByName||'—',toId:r.replacedByMemberId,by:r.forfeitedBy,at:r.forfeitedAt?new Date(r.forfeitedAt).toLocaleDateString('ms-MY',{timeZone:'Asia/Kuala_Lumpur'}):''}));}
  function forfeitedSection(){const rows=replacementRows();if(!rows.length)return '';return `<section class="campaign-replacements"><h3>Penggantian selepas kelulusan JK (${rows.length})</h3><div class="table-wrap"><table><thead><tr><th>PENERIMA ASAL (GUGUR)</th><th>SEBAB</th><th>PENERIMA GANTI</th><th>OLEH / TARIKH</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.from)} <small>#${r.fromId}</small></td><td>${esc(r.reason)}</td><td>${esc(r.to)}${r.toId?` <small>#${r.toId}</small>`:''}</td><td>${esc(r.by)}<br><small>${esc(r.at)}</small></td></tr>`).join('')}</tbody></table></div></section>`;}
  function replacementTable(){const rows=replacementRows();return rows.length?`<h2>Penggantian selepas kelulusan JK</h2><table><thead><tr><th>PENERIMA ASAL (GUGUR)</th><th>SEBAB</th><th>PENERIMA GANTI</th><th>OLEH / TARIKH</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.from)}</td><td>${esc(r.reason)}</td><td>${esc(r.to)}</td><td>${esc(r.by)} · ${esc(r.at)}</td></tr>`).join('')}</tbody></table>`:'';}
- let replacing=null,replaceOptions=[];
+ let replacing=null,replaceOptions=[],replaceAll=[];
  async function openReplace(memberId){
   const r=current.participants.find(p=>p.memberId===memberId),c=current.campaign,form=$('#campaign-replace-form');if(!r)return;
   replacing=r;form.reset();$('#campaign-error').textContent='';$('#campaign-replace-title').textContent=`Ganti penerima No. ${r.number}: ${r.recipientName}`;
   form.elements.reason.value=todayInMalaysia()>c.endDate?`Tidak hadir hingga tarikh akhir tuntutan (${date(c.endDate)})`:'';
-  form.elements.memberId.innerHTML='<option value="">Memuatkan isi rumah layak…</option>';form.elements.personKey.innerHTML='';form.hidden=false;form.scrollIntoView({block:'nearest'});
-  replaceOptions=(await api(`/api/aid-campaigns/${c.id}/candidates`)).rows.filter(x=>!x.included&&!x.reasons.length);renderReplaceOptions();form.elements.search.focus();
+  form.elements.memberId.innerHTML='<option value="">Memuatkan isi rumah layak…</option>';form.elements.personKey.innerHTML='';$('#campaign-replace-count').textContent='';$('#campaign-replace-submit').disabled=true;form.hidden=false;form.scrollIntoView({block:'nearest'});
+  replaceAll=(await api(`/api/aid-campaigns/${c.id}/candidates`)).rows;replaceOptions=replaceAll.filter(x=>!x.included&&!x.reasons.length);
+  // Pilihan penapis dibina daripada isi rumah yang layak sahaja, supaya setiap pilihan memberi sekurang-kurangnya satu padanan.
+  const zones=new Map(),asnaf=new Set(),conds=new Map();for(const x of replaceOptions){zones.set(x.zoneCode,x.zoneName);asnaf.add(x.asnafStatus||'');for(const k of x.conditions)conds.set(k.code,k.name);}
+  const opts=(all,list)=>`<option value="">${all}</option>`+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  form.elements.zone.innerHTML=opts('Semua zon',[...zones].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>[k||'-',k?`Zon ${k}${n?' · '+n:''}`:'Tiada zon']));
+  form.elements.asnaf.innerHTML=opts('Semua status',[...asnaf].sort().map(s=>[s||'-',s||'Belum dinilai']));
+  form.elements.condition.innerHTML=opts('Semua keadaan',[...conds].sort((a,b)=>a[1].localeCompare(b[1],'ms')).map(([k,n])=>[k,`${k} · ${n}`]));
+  form.elements.condition.disabled=!conds.size;
+  renderReplaceOptions();form.elements.search.focus();
+ }
+ // Mesej apabila tiada pilihan: terangkan sama ada semua sudah dipilih, tidak layak, atau ditapis keluar.
+ function emptyReplaceMessage(){
+  const included=replaceAll.filter(x=>x.included).length,ineligible=replaceAll.filter(x=>!x.included&&x.reasons.length);
+  if(replaceOptions.length)return `Tiada padanan untuk penapis ini (${replaceOptions.length} isi rumah layak keseluruhan). Kosongkan penapis untuk melihat semua.`;
+  if(!replaceAll.length)return 'Tiada isi rumah aktif dalam sistem. Daftar isi rumah dahulu dalam Ahli & isi rumah.';
+  const reasons=new Map();for(const x of ineligible)for(const r of x.reasons)reasons.set(r,(reasons.get(r)||0)+1);
+  const top=[...reasons].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([r,n])=>`${r}: ${n}`).join('; ');
+  return `Tiada isi rumah boleh dijadikan pengganti. Daripada ${replaceAll.length} isi rumah aktif, ${included} sudah dalam senarai agihan ini${ineligible.length?` dan ${ineligible.length} tidak layak (${top})`:''}. Daftar isi rumah baharu atau kemas kini penilaian Status Asnaf, kemudian tekan Ganti semula.`;
  }
  function renderReplaceOptions(){
-  const form=$('#campaign-replace-form'),q=form.elements.search.value.trim().toLocaleLowerCase('ms'),rows=replaceOptions.filter(x=>!q||[x.name,x.identificationNumber,x.phone].join(' ').toLocaleLowerCase('ms').includes(q));
-  form.elements.memberId.innerHTML=rows.length?`<option value="">Pilih isi rumah (${rows.length} layak)</option>`+rows.map(x=>`<option value="${x.memberId}">${esc(x.name)} · ${esc(x.identificationNumber||'tiada No. KP')} · Zon ${esc(x.zoneCode||'—')}</option>`).join(''):'<option value="">Tiada isi rumah layak yang belum dipilih</option>';
-  form.elements.personKey.innerHTML='<option value="">Ketua isi rumah</option>';
+  const form=$('#campaign-replace-form'),f=form.elements,q=f.search.value.trim().toLocaleLowerCase('ms'),zone=f.zone.value,asnaf=f.asnaf.value,cond=f.condition.value,noAid=f.noAid.checked;
+  const rows=replaceOptions.filter(x=>(!q||[x.name,x.identificationNumber,x.phone].join(' ').toLocaleLowerCase('ms').includes(q))&&(!zone||(x.zoneCode||'-')===zone)&&(!asnaf||(x.asnafStatus||'-')===asnaf)&&(!cond||x.conditions.some(k=>k.code===cond))&&(!noAid||!x.aidCount))
+   .sort((a,b)=>a.aidCount-b.aidCount||(a.perCapita??Infinity)-(b.perCapita??Infinity)||a.name.localeCompare(b.name,'ms'));
+  f.memberId.innerHTML=rows.length?`<option value="">Pilih isi rumah (${rows.length} layak)</option>`+rows.map(x=>`<option value="${x.memberId}">${esc(x.name)} · ${esc(x.identificationNumber||'tiada No. KP')} · Zon ${esc(x.zoneCode||'—')} · ${esc(x.asnafStatus||'Belum dinilai')} · ${x.aidCount} kali terima</option>`).join(''):'<option value="">Tiada isi rumah untuk dipilih</option>';
+  f.memberId.disabled=!rows.length;f.personKey.innerHTML='<option value="">Ketua isi rumah</option>';f.personKey.disabled=true;
+  $('#campaign-replace-count').textContent=rows.length?`${rows.length} daripada ${replaceOptions.length} isi rumah layak dipaparkan, disusun daripada yang paling kurang menerima bantuan.`:emptyReplaceMessage();
+  $('#campaign-replace-count').classList.toggle('warning',!rows.length);$('#campaign-replace-submit').disabled=true;
  }
- $('#campaign-replace-form').elements.search.addEventListener('input',renderReplaceOptions);
+ for(const name of ['search','zone','asnaf','condition','noAid'])$('#campaign-replace-form').elements[name].addEventListener(name==='search'?'input':'change',renderReplaceOptions);
  // Penerima dalam isi rumah ganti: ketua atau ahli keluarga (dimuatkan daripada profil ahli).
- $('#campaign-replace-form').elements.memberId.addEventListener('change',()=>{const form=$('#campaign-replace-form'),choice=replaceOptions.find(x=>x.memberId===Number(form.elements.memberId.value));form.elements.personKey.innerHTML=(choice?.recipientChoices||[{personKey:'',name:'Ketua isi rumah',relationship:''}]).map(p=>`<option value="${esc(p.personKey)}">${esc(p.name)}${p.relationship?' ('+esc(p.relationship)+')':''}</option>`).join('');});
+ $('#campaign-replace-form').elements.memberId.addEventListener('change',()=>{const form=$('#campaign-replace-form'),choice=replaceOptions.find(x=>x.memberId===Number(form.elements.memberId.value));$('#campaign-replace-submit').disabled=!choice;form.elements.personKey.disabled=!choice;form.elements.personKey.innerHTML=(choice?.recipientChoices||[{personKey:'',name:'Ketua isi rumah',relationship:''}]).map(p=>`<option value="${esc(p.personKey)}">${esc(p.name)}${p.relationship?' ('+esc(p.relationship)+')':''}</option>`).join('');});
  $('#campaign-replace-cancel').onclick=()=>{$('#campaign-replace-form').hidden=true;replacing=null;};
  $('#campaign-replace-form').onsubmit=async event=>{
   event.preventDefault();const form=event.target;$('#campaign-error').textContent='';if(!replacing)return;
@@ -193,10 +217,19 @@ export function setupAidCampaigns({api,getUser,notice,onAidChanged=()=>{}}){
   if(kind==='print')return print();
   if(kind==='print-sign')return printSignList();
   if(kind==='print-cards')return printCards(current.participants).catch(e=>{$('#campaign-error').textContent=e.message;});
+  if(kind==='cancel'||kind==='reactivate')return changeActive(c,kind,true);
   if(kind==='approve'){const form=$('#campaign-approve-form');form.reset();form.hidden=false;form.elements.note.focus();return;}
-  const prompts={submit:'Hantar senarai penerima untuk kelulusan JK? Senarai akan dikunci.',complete:'Tandakan agihan ini selesai? Penerima yang belum ditanda tidak lagi boleh direkodkan.',return:'Kembalikan agihan ke Draf? Kelulusan JK (jika ada) akan dikosongkan.',cancel:'Batalkan agihan ini? Senarai penerima kekal untuk rujukan.'};
+  const prompts={submit:'Hantar senarai penerima untuk kelulusan JK? Senarai akan dikunci.',complete:'Tandakan agihan ini selesai? Penerima yang belum ditanda tidak lagi boleh direkodkan.',return:'Kembalikan agihan ke Draf? Kelulusan JK (jika ada) akan dikosongkan.'};
   if(!window.confirm(prompts[kind]))return;
   try{await api(`/api/aid-campaigns/${c.id}/status`,'POST',{action:kind,expectedUpdatedAt:c.updatedAt});await refreshDetail();await load();notice('Status agihan dikemas kini.');}catch(e){$('#campaign-error').textContent=e.message;}
+ }
+ // Nyahaktif (dengan sebab) atau aktifkan semula ke Draf; boleh dari senarai atau maklumat agihan.
+ async function changeActive(c,kind,fromDetail=false){
+  if(!c)return;let note='';
+  if(kind==='cancel'){note=window.prompt(`Nyahaktif agihan "${c.title}"?\nSenarai penerima kekal untuk rujukan dan agihan boleh diaktifkan semula kemudian.\n\nSebab nyahaktif (wajib):`,'Dicipta tersilap');if(note===null)return;if(!note.trim()){notice('Sila isi sebab nyahaktif.');return;}}
+  else if(!window.confirm(`Aktifkan semula agihan "${c.title}"? Agihan kembali ke status Draf dan perlu dihantar untuk kelulusan JK semula.`))return;
+  try{await api(`/api/aid-campaigns/${c.id}/status`,'POST',{action:kind,note,expectedUpdatedAt:c.updatedAt});if(fromDetail)await refreshDetail();await load();notice(kind==='cancel'?'Agihan dinyahaktifkan. Pilih Status agihan: Tidak aktif untuk melihat atau mengaktifkannya semula.':'Agihan diaktifkan semula sebagai Draf.');}
+  catch(e){if(fromDetail)$('#campaign-error').textContent=e.message;else notice(e.message);}
  }
  $('#campaign-approve-cancel').onclick=()=>{$('#campaign-approve-form').hidden=true;};
  $('#campaign-approve-form').onsubmit=async event=>{
