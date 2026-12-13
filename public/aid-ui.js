@@ -2,6 +2,8 @@ import {acknowledgementMatches} from './acknowledgement-status.js';
 import {setupAidAcknowledgements,acknowledgementLabel} from './aid-acknowledgements-ui.js';
 import { todayInMalaysia } from './age.js';
 import {setupAidCampaigns} from './aid-campaigns-ui.js';
+import {setupAidCardSettings} from './aid-card-ui.js';
+import {createPager} from './table-pager.js';
 
 export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}}) {
   const $=selector=>document.querySelector(selector);
@@ -11,6 +13,16 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   let providers=[],records=[],members=[],types=[],editingType=null,profileMember=null,editing=null,confirmation='',deleting=null,generation=0;
   const acknowledgements=setupAidAcknowledgements({api,getUser,notice,onChanged:()=>load()});
   const campaigns=setupAidCampaigns({api,getUser,notice,onAidChanged:()=>load().catch(error=>notice(error.message))});
+  const cardSettings=setupAidCardSettings({api,getUser,notice}),typePager=createPager(()=>renderTypes()),recordPager=createPager(()=>render(),25);
+  // Halaman Bantuan dibahagikan kepada tab: Agihan (lalai jika ada akses), Jenis bantuan, Bantuan diterima dan Tetapan kad jemputan (pentadbir).
+  const aidTabs=['campaigns','types','records','card'];let aidTab='';
+  function tabAllowed(tab){return tab==='campaigns'?campaigns.available():tab==='card'?getUser()?.role==='admin':true;}
+  function selectAidTab(tab){
+    if(!tabAllowed(tab))tab=campaigns.available()?'campaigns':'records';aidTab=tab;
+    for(const name of aidTabs){const button=$('#aid-tab-'+name),selected=name===tab;button.hidden=!tabAllowed(name);button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;$('#aid-'+name+'-panel').hidden=!selected;}
+    if(tab==='card')cardSettings.load().catch(error=>notice(error.message));
+  }
+  for(const [index,name] of aidTabs.entries()){const button=$('#aid-tab-'+name);button.onclick=()=>selectAidTab(name);button.onkeydown=event=>{const visible=aidTabs.filter(tabAllowed);let i=visible.indexOf(name);if(event.key==='ArrowRight')i=(i+1)%visible.length;else if(event.key==='ArrowLeft')i=(i+visible.length-1)%visible.length;else return;event.preventDefault();selectAidTab(visible[i]);$('#aid-tab-'+visible[i]).focus();};void index;}
   async function load() {
     const ticket=++generation,userId=getUser()?.id;const result=await Promise.all([api('/api/aid?acknowledgements=1'),api(getUser()?.role==='petugas'?'/api/module-households?module=aid':'/api/members'),api('/api/aid-types'),api('/api/housing/catalog')]);
     if(ticket!==generation||getUser()?.id!==userId)return false;[records,members,types]=result;providers=result[3].providers||[];
@@ -19,14 +31,14 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
     const selected=$('#aid-member-filter').value;
     $('#aid-member-filter').innerHTML='<option value="">Semua isi rumah</option>'+members.map(m=>`<option value="${m.id}">${esc(m.name)} (#${m.id})</option>`).join('');
     if(members.some(m=>String(m.id)===selected)) $('#aid-member-filter').value=selected;
-    render();renderTypes();renderProfile();campaigns.load(types,providers).catch(error=>notice(error.message));return true;
+    render();renderTypes();renderProfile();await campaigns.load(types,providers).catch(error=>notice(error.message));selectAidTab(aidTab||'campaigns');return true;
   }
   function render() {
     const search=$('#aid-search').value.trim().toLocaleLowerCase('ms'),memberId=$('#aid-member-filter').value,from=$('#aid-from').value,to=$('#aid-to').value;
     const rows=records.filter(row=>acknowledgementMatches(row.acknowledgement,$('#aid-ack-state').value,$('#aid-ack-evidence').value)&&(!memberId || row.memberId===Number(memberId)) && (!from || row.receivedDate>=from) && (!to || row.receivedDate<=to) && [row.title,row.provider,row.recipientName,row.householdName,row.category].join(' ').toLocaleLowerCase('ms').includes(search));
     $('#aid-count').textContent=rows.length;$('#aid-total').textContent=money(rows.reduce((n,row)=>n+(row.amountCents||0),0));$('#aid-households').textContent=new Set(rows.map(row=>row.memberId)).size;
-    $('#aid-list').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>TARIKH / BANTUAN</th><th>PENERIMA</th><th>PEMBERI</th><th>NILAI / KUANTITI</th><th>TINDAKAN</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${esc(row.receivedDate)}<br><b>${esc(row.title)}</b><br>${esc(row.category)}</td><td>${esc(row.recipientName)}<br><span class="badge">${kinds[row.recipientKind]}</span><small>Isi rumah ${esc(row.householdName)} (#${row.memberId})${row.memberActive?'':' · Tidak aktif'}</small></td><td>${esc(row.provider)}</td><td>${row.amountCents===null?'':money(row.amountCents)}<br>${row.quantity===null?'':`${row.quantity} ${esc(row.unit)}`}</td><td><button type="button" class="quiet aid-acknowledge" data-id="${row.id}">${esc(acknowledgementLabel(row))}</button><button class="quiet aid-edit" data-id="${row.id}">Lihat / edit</button>${getUser()?.role==='admin'?`<button class="quiet aid-delete" data-id="${row.id}">Padam</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="table-footer">${rows.length} rekod sepadan</p>`:'<div class="empty"><h3>Tiada rekod bantuan</h3><p>Rekodkan bantuan yang telah diterima atau ubah carian anda.</p></div>';
-    bindAidActions();
+    $('#aid-list').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>TARIKH / BANTUAN</th><th>PENERIMA</th><th>PEMBERI</th><th>NILAI / KUANTITI</th><th>TINDAKAN</th></tr></thead><tbody>${recordPager.slice(rows).map(row=>`<tr><td>${esc(row.receivedDate)}<br><b>${esc(row.title)}</b><br>${esc(row.category)}</td><td>${esc(row.recipientName)}<br><span class="badge">${kinds[row.recipientKind]}</span><small>Isi rumah ${esc(row.householdName)} (#${row.memberId})${row.memberActive?'':' · Tidak aktif'}</small></td><td>${esc(row.provider)}</td><td>${row.amountCents===null?'':money(row.amountCents)}<br>${row.quantity===null?'':`${row.quantity} ${esc(row.unit)}`}</td><td><button type="button" class="quiet aid-acknowledge" data-id="${row.id}">${esc(acknowledgementLabel(row))}</button><button class="quiet aid-edit" data-id="${row.id}">Lihat / edit</button>${getUser()?.role==='admin'?`<button class="quiet aid-delete" data-id="${row.id}">Padam</button>`:''}</td></tr>`).join('')}</tbody></table></div>${recordPager.footer(rows.length,'rekod sepadan')}`:'<div class="empty"><h3>Tiada rekod bantuan</h3><p>Rekodkan bantuan yang telah diterima atau ubah carian anda.</p></div>';
+    recordPager.bind($('#aid-list'));bindAidActions();
   }
   function bindAidActions() {
     document.querySelectorAll('.aid-acknowledge').forEach(b=>b.onclick=()=>acknowledgements.open(Number(b.dataset.id)).catch(e=>notice(e.message)));
@@ -54,13 +66,14 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   }
   const createdDay=value=>value?new Date(value).toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'}):'';
   const createdLabel=value=>value?createdDay(value).split('-').reverse().join('/'):'—';
-  for(const id of ['aid-type-status','aid-type-from','aid-type-to','aid-type-search'])$('#'+id).addEventListener('input',()=>renderTypes());
+  for(const id of ['aid-type-status','aid-type-from','aid-type-to','aid-type-search'])$('#'+id).addEventListener('input',()=>{typePager.reset();renderTypes();});
   function renderTypes() {
     $('#aid-type-management').hidden=getUser()?.role!=='admin';if(!editingType)providerSelect($('#aid-type-form').elements.provider);
     // Penapis senarai jenis bantuan: status, julat tarikh dicipta (waktu Malaysia) dan carian; terbaharu dahulu.
     const status=$('#aid-type-status').value,from=$('#aid-type-from').value,to=$('#aid-type-to').value,query=$('#aid-type-search').value.trim().toLocaleLowerCase('ms');
     const shown=types.filter(t=>{const day=createdDay(t.createdAt);return (status==='all'||String(t.isActive)===status)&&(!from||day>=from)&&(!to||day<=to)&&(!query||[t.title,t.category,t.provider].join(' ').toLocaleLowerCase('ms').includes(query));}).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))||b.id-a.id);
-    $('#aid-types-list').innerHTML=shown.length?`<div class="table-wrap"><table><thead><tr><th>TARIKH DICIPTA</th><th>JENIS BANTUAN</th><th>KATEGORI</th><th>PEMBERI ASAL</th><th>TEMPOH PENERIMA</th><th>SYARAT</th><th>MAX PENERIMA</th><th>STATUS</th><th></th></tr></thead><tbody>${shown.map(type=>`<tr><td>${createdLabel(type.createdAt)}</td><td>${esc(type.title)}</td><td>${esc(type.category)}</td><td>${esc(type.provider)}</td><td>${esc(type.distributionType||'—')}</td><td>${esc(type.selectionRule||'Biasa')}</td><td>${type.maxRecipients??'Tiada had'}</td><td>${type.isActive?'Aktif':'Tidak aktif'}</td><td>${getUser()?.role==='admin'?`<button type="button" class="quiet aid-type-edit" data-id="${type.id}">Edit jenis</button>`:''}</td></tr>`).join('')}</tbody></table></div><div class="table-footer">${shown.length} daripada ${types.length} jenis bantuan</div>`:types.length?'<p class="hint">Tiada jenis bantuan sepadan dengan penapis.</p>':'<p class="hint">Belum ada jenis bantuan. Pentadbir boleh menambah jenis sebelum merekodkan bantuan diterima.</p>';
+    $('#aid-types-list').innerHTML=shown.length?`<div class="table-wrap"><table><thead><tr><th>TARIKH DICIPTA</th><th>JENIS BANTUAN</th><th>KATEGORI</th><th>PEMBERI ASAL</th><th>TEMPOH PENERIMA</th><th>SYARAT</th><th>MAX PENERIMA</th><th>STATUS</th><th></th></tr></thead><tbody>${typePager.slice(shown).map(type=>`<tr><td>${createdLabel(type.createdAt)}</td><td>${esc(type.title)}</td><td>${esc(type.category)}</td><td>${esc(type.provider)}</td><td>${esc(type.distributionType||'—')}</td><td>${esc(type.selectionRule||'Biasa')}</td><td>${type.maxRecipients??'Tiada had'}</td><td>${type.isActive?'Aktif':'Tidak aktif'}</td><td>${getUser()?.role==='admin'?`<button type="button" class="quiet aid-type-edit" data-id="${type.id}">Edit jenis</button>`:''}</td></tr>`).join('')}</tbody></table></div>${typePager.footer(shown.length,'jenis bantuan',shown.length===types.length?'':` (ditapis daripada ${types.length})`)}`:types.length?'<p class="hint">Tiada jenis bantuan sepadan dengan penapis.</p>':'<p class="hint">Belum ada jenis bantuan. Pentadbir boleh menambah jenis sebelum merekodkan bantuan diterima.</p>';
+    typePager.bind($('#aid-types-list'));
     document.querySelectorAll('.aid-type-edit').forEach(button=>button.onclick=()=>{
       editingType=types.find(type=>type.id===Number(button.dataset.id));const form=$('#aid-type-form');
       providerSelect(form.elements.provider,editingType.provider);for(const key of ['title','category','description','isActive','distributionType','selectionRule'])form.elements[key].value=editingType[key]??'';form.elements.maxRecipients.value=editingType.maxRecipients??'';
@@ -109,7 +122,7 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
   $('#aid-add').onclick=()=>open();
   $('#member-aid-add').onclick=()=>open();
   $('#member-campaign-add').onclick=()=>{if(profileMember)campaigns.openForMember(profileMember);};
-  for(const id of ['aid-search','aid-member-filter','aid-from','aid-to','aid-ack-state','aid-ack-evidence']) $('#'+id).addEventListener('input',render);
+  for(const id of ['aid-search','aid-member-filter','aid-from','aid-to','aid-ack-state','aid-ack-evidence']) $('#'+id).addEventListener('input',()=>{recordPager.reset();render();});
   $('#aid-form').addEventListener('input',clearWarning);
   for(const key of ['memberId','recipientKind']) $('#aid-form').elements[key].addEventListener('change',recipients);
   $('#aid-close').onclick=$('#aid-cancel').onclick=()=>$('#aid-editor').close();
@@ -132,5 +145,5 @@ export function setupAidUI({api,showPanel,getUser,notice,onRecordsChanged=()=>{}
     try {await api(`/api/aid/${deleting.id}`,'DELETE',{expectedUpdatedAt:deleting.updatedAt,confirmation:event.target.elements.confirmation.value});$('#aid-delete-dialog').close();await load();notice('Rekod bantuan dipadam. Sandaran keselamatan disimpan dalam data/backups.');}
     catch(error){$('#aid-delete-error').textContent=error.message;}
   };
-  return {async showMember(member){ profileMember=member||null;$('#member-aid-section').hidden=!member;if(!member)return;$('#member-aid-list').textContent='Memuatkan rekod bantuan…';try{await load();}catch(error){$('#member-aid-list').textContent=error.message;} }, clearMember(){profileMember=null;},reset(){generation++;campaigns.reset();$('#aid-type-status').value='all';$('#aid-type-from').value='';$('#aid-type-to').value='';$('#aid-type-search').value='';$('#aid-ack-state').value='all';$('#aid-ack-evidence').value='all';acknowledgements.reset();profileMember=null;types=[];editingType=null;$('#aid-type-form').reset();$('#aid-types-list').replaceChildren();$('#aid-type-cancel').hidden=true;$('#member-aid-section').hidden=true;records=[];members=[];editing=null;$('#aid-list').replaceChildren();$('#aid-editor').close();$('#aid-delete-dialog').close();$('#aid-form').reset();$('#aid-delete-form').reset();}};
+  return {async showMember(member){ profileMember=member||null;$('#member-aid-section').hidden=!member;if(!member)return;$('#member-aid-list').textContent='Memuatkan rekod bantuan…';try{await load();}catch(error){$('#member-aid-list').textContent=error.message;} }, clearMember(){profileMember=null;},reset(){generation++;campaigns.reset();cardSettings.reset();aidTab='';typePager.reset();recordPager.reset();$('#aid-type-status').value='all';$('#aid-type-from').value='';$('#aid-type-to').value='';$('#aid-type-search').value='';$('#aid-ack-state').value='all';$('#aid-ack-evidence').value='all';acknowledgements.reset();profileMember=null;types=[];editingType=null;$('#aid-type-form').reset();$('#aid-types-list').replaceChildren();$('#aid-type-cancel').hidden=true;$('#member-aid-section').hidden=true;records=[];members=[];editing=null;$('#aid-list').replaceChildren();$('#aid-editor').close();$('#aid-delete-dialog').close();$('#aid-form').reset();$('#aid-delete-form').reset();}};
 }

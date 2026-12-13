@@ -228,3 +228,43 @@ button.nav[aria-busy="true"]{opacity:.65;cursor:progress}
 /* Katalog pemberi: borang yang memaparkan pemberi */
 .provider-forms{border:1px solid #dce6df;border-radius:8px;padding:10px 16px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 24px}.provider-forms legend{font-weight:600;padding:0 6px}.provider-forms .check-line{flex-direction:row;align-items:center;margin:0}.provider-forms .check-line input{width:auto}.provider-forms .hint{margin:0}
 .form-tags{display:flex;flex-wrap:wrap;gap:4px}
+/* Agihan: ganti penerima selepas kelulusan JK */
+#campaign-replace-form{background:#fff8e8;border:1px solid #ead5a0;border-radius:8px;padding:14px;margin:10px 0}#campaign-replace-form h3{margin:0 0 6px}#campaign-replace-form label{display:block;margin-bottom:10px}#campaign-replace-form button{margin-right:8px}
+.badge-replace{background:#eef3fb;color:#34558a;border-color:#d6e1f3;display:inline-block;margin-top:4px}.badge-overdue{background:#fff3e0;color:#9a5b00;border-color:#f0d6a8;display:inline-block;margin-bottom:4px}
+.campaign-replacements{margin-top:18px}.campaign-replacements h3{margin:0 0 8px}.campaign-table td .campaign-replace,.campaign-table td .campaign-card{margin:4px 4px 0 0}
+/* Bantuan: tab bahagian dan penomboran halaman senarai */
+.aid-tabs{flex-wrap:wrap;margin-top:6px}
+.table-pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:10px 4px;font-size:13px;color:#5c6e62}.table-pager-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.table-pager-nav label{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;font-size:13px}.table-pager-nav select{width:auto;padding:4px 8px}.table-pager-nav button{padding:6px 12px}
+/* Tetapan kad jemputan: borang dan pratonton A5 */
+.aid-card-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:1000px){.aid-card-layout{grid-template-columns:1fr}}
+.aid-card-fieldset{border:1px solid #dce6df;border-radius:8px;padding:12px 16px;margin:0 0 14px}.aid-card-fieldset legend{font-weight:600;padding:0 6px}.aid-card-fieldset label{display:block;margin-bottom:10px}
+.aid-card-logos{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px}.aid-card-logo{border:1px dashed #c9d6cd;border-radius:8px;padding:10px;min-width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.aid-card-logo-thumb img{max-width:80px;max-height:80px;object-fit:contain;display:block}.aid-card-logo-thumb small{display:block;overflow-wrap:anywhere}.aid-card-upload{cursor:pointer;display:inline-block}
+.aid-card-preview-wrap{position:sticky;top:12px}.aid-card-preview-wrap h3{margin:0 0 8px}
+.card-preview{background:#eef2ef;padding:14px;border-radius:8px;overflow:auto}
+.card-preview .invite-card{width:148mm;max-width:100%;min-height:200mm;margin:0 auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:Georgia,"Times New Roman",serif;color:#000;border:1.5px solid #000;padding:9mm 8mm;display:flex;flex-direction:column;box-sizing:border-box}
+.card-preview .invite-card header{text-align:center;border-bottom:1px solid #000;padding-bottom:6px;margin-bottom:8px}.card-preview .invite-card header b{display:block;font-size:15px;text-transform:uppercase}.card-preview .invite-card header span{font-size:11px}
+.card-preview .invite-card p{font-size:12px;margin:6px 0;color:#000}.card-preview .invite-card .invite-no{font-size:13px}.card-preview .invite-card h2{font-size:15px;text-align:center;text-transform:uppercase;margin:10px 0;color:#000}
+.card-preview .invite-card .invite-name{font-size:16px;font-weight:700;text-transform:uppercase;border-bottom:1px dotted #000;padding-bottom:4px}.card-preview .invite-card .invite-meta{font-size:11px}
+.card-preview .invite-card table.invite-when{width:auto;margin:8px 0;border-collapse:collapse;background:none}.card-preview .invite-card .invite-when th,.card-preview .invite-card .invite-when td{border:0;background:none;font-size:13px;padding:2px 6px 2px 0;text-transform:none;letter-spacing:0;color:#000;text-align:left}.card-preview .invite-card .invite-when th{font-weight:700}
+.card-preview .invite-card .invite-note{font-size:11px;line-height:1.5;text-align:justify}
+.card-preview .invite-card footer{margin-top:auto;padding-top:10px}.card-preview .invite-card footer p{margin:0 0 4px}.card-preview .invite-card .invite-sign{height:22mm;width:60mm;border-bottom:1px dotted #000}.card-preview .invite-card footer small{font-size:10px}
+/* Kepala surat kad jemputan (skrin dan cetakan) */
+.invite-card h2{text-decoration:underline}
+.invite-letterhead{display:grid;grid-template-columns:22mm minmax(0,1fr) 22mm;align-items:center;gap:3mm;text-align:center;border-bottom:1.5px solid #000;padding-bottom:3mm;margin-bottom:3mm;color:#000}
+.invite-logo{display:flex;justify-content:center;align-items:center;min-height:1px}.invite-logo img{max-width:22mm;max-height:22mm;object-fit:contain;display:block}
+.invite-org b{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.3px}.invite-org span{display:block;font-size:10px;line-height:1.4}
+@media print{#campaign-print .invite-letterhead{break-inside:avoid}#campaign-print .invite-org span{font-size:10px}#campaign-print .invite-card footer p{margin:0 0 4px}}
+/* Elak skrol mendatar: direktori ahli muat pada skrin komputer riba (1366px) */
+#results .row-actions{display:grid;grid-template-columns:repeat(2,44px);gap:6px;min-width:0}
+#results .member-history-action{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0!important;border:1px solid #c6d8e9!important;border-radius:8px;background:#edf5ff;color:#235b8e}#results .member-history-action:hover{background:#dcecff}
+#results .member-history-action .ui-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#results .person{min-width:140px}#results .welfare-cell{min-width:120px}#results .address{min-width:110px}#results .member-work{min-width:110px}#results .aid-count-cell,#results .family-count-cell{min-width:110px}
+#results th,#results td{padding-left:10px;padding-right:10px}#results th:first-child,#results td:first-child{padding-left:16px}
+/* Elak skrol mendatar: jadual agihan (lajur dikumpulkan) */
+#campaign-dialog .campaign-table{width:100%}#campaign-dialog .campaign-table th{white-space:normal}#campaign-dialog .campaign-recipient{min-width:140px;max-width:210px;width:100%}
+#aid-types-list th,#aid-types-list td{padding-left:10px;padding-right:10px}#aid-types-list th:first-child,#aid-types-list td:first-child{padding-left:16px}
+/* Laporan: lajur utama pada skrin; semua lajur apabila dipilih, dicetak atau dieksport */
+.report-compact .report-col-extra{display:none}
+.report-columns-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:10px 0;font-size:13px;color:#5c6e62}
+@media print{body.printing-report .report-compact .report-col-extra{display:table-cell!important}body.printing-report .report-columns-bar{display:none!important}}
+#report-results th,#report-results td{padding-left:10px;padding-right:10px}#report-results th:first-child,#report-results td:first-child{padding-left:14px}#report-results .report-compact td{min-width:70px}

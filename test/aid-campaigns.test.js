@@ -146,6 +146,24 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.equal((await req(`/api/aid-campaigns/${id}/receive`,'POST',{memberIds:[ids.kaya],receivedDate:todayInMalaysia()})).status,400,'bukan penerima');
   const aid=(await (await req('/api/aid')).json()).filter(a=>a.memberId===ids.asnaf1);assert.equal(aid.length,1);assert.equal(aid[0].quantity,1);assert.equal(aid[0].unit,'pek');assert.equal(aid[0].aidTypeId,typeId);assert.match(aid[0].notes,/Agihan #/);
   detail=await (await req('/api/aid-campaigns/'+id)).json();assert.equal(detail.campaign.receivedCount,1);assert.ok(detail.participants.find(p=>p.memberId===ids.asnaf1).aidId);
+  // Ganti penerima selepas kelulusan JK: asal ditanda gugur dengan sebab; ganti mesti layak dan mengambil No. Bilangan asal.
+  const replace=(from,data)=>req(`/api/aid-campaigns/${id}/participants/${ids[from]}/replace`,'POST',data);
+  const slot=detail.participants.find(p=>p.memberId===ids.asnaf3).number;
+  assert.equal((await replace('asnaf1',{memberId:ids.zakat,reason:'Tidak hadir'})).status,409,'penerima yang telah terima tidak boleh diganti');
+  assert.equal((await replace('asnaf3',{memberId:ids.zakat,reason:''})).status,400,'sebab wajib');
+  r=await replace('asnaf3',{memberId:ids.kaya,reason:'Tidak hadir'});assert.equal(r.status,400);assert.match((await r.json()).error,/kelayakan/);
+  assert.equal((await replace('asnaf3',{memberId:ids.asnaf1,reason:'Tidak hadir'})).status,409,'ganti tidak boleh sudah dalam senarai');
+  assert.equal((await replace('asnaf3',{memberId:ids.zakat,reason:'Tidak hadir hingga tarikh akhir tuntutan'})).status,200);
+  detail=await (await req('/api/aid-campaigns/'+id)).json();
+  const sub=detail.participants.find(p=>p.memberId===ids.zakat);assert.equal(sub.replacesName,'Ketua asnaf3');assert.equal(sub.number,slot,'No. Bilangan asal dikekalkan');
+  assert.ok(!detail.participants.some(p=>p.memberId===ids.asnaf3),'penerima gugur tidak dalam senarai aktif');
+  assert.equal(detail.forfeited.length,1);assert.equal(detail.forfeited[0].forfeitReason,'Tidak hadir hingga tarikh akhir tuntutan');assert.equal(detail.forfeited[0].replacedByName,'Ketua zakat');assert.ok(detail.forfeited[0].forfeitedBy);
+  assert.equal(detail.campaign.participantCount,2);assert.equal(detail.campaign.forfeitedCount,1);
+  assert.equal((await req(`/api/aid-campaigns/${id}/receive`,'POST',{memberIds:[ids.asnaf3],receivedDate:todayInMalaysia()})).status,400,'gugur tidak boleh terima');
+  assert.equal((await replace('asnaf3',{memberId:ids.asnaf2??ids.zakat,reason:'Lagi'})).status,409,'gugur tidak boleh diganti lagi');
+  assert.equal((await req(`/api/aid-campaigns/${id}/participants/${ids.asnaf3}/recipient`,'POST',{personKey:''})).status,409);
+  assert.equal((await (await req('/api/aid-campaigns?memberId='+ids.asnaf3)).json()).find(c=>c.id===id).memberStatus.forfeited,true);
+  r=await req(`/api/aid-campaigns/${id}/receive`,'POST',{memberIds:[ids.zakat],receivedDate:todayInMalaysia()});assert.equal((await r.json()).recorded,1,'penerima ganti boleh menerima');
   assert.equal((await status('return')).status,400,'penerimaan sudah direkod');
   assert.equal((await status('complete')).status,200);
 
@@ -159,6 +177,23 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.ok((await (await req('/api/aid')).json()).some(a=>a.provider==='LZNK'),'rekod bantuan lama kekal dengan nama asal');
   const member=(await (await req('/api/members')).json()).find(m=>m.id===ids.asnaf3);
   assert.equal((await req(`/api/members/${ids.asnaf3}`,'DELETE',{expectedUpdatedAt:member.updatedAt,expectedName:member.name,confirmation:'PADAM',password})).status,409);
+  // Tetapan kad jemputan: teks asal, simpan dengan semakan versi, logo kepala surat dan akses.
+  let card=await (await req('/api/aid-card-settings')).json();assert.equal(card.settings.numberLabel,'No. Bilangan');assert.match(card.settings.heading,/\{agihan\}/);assert.equal(card.updatedAt,'');assert.equal(card.logos.left,null);
+  assert.equal((await req('/api/aid-card-settings','GET',undefined,resident)).status,403,'ahli tidak boleh membaca tetapan kad');
+  assert.equal((await req('/api/aid-card-settings','PUT',{...card.settings,heading:'',expectedUpdatedAt:''})).status,400,'tajuk kad wajib');
+  assert.equal((await req('/api/aid-card-settings','PUT',{...card.settings,note:'x'.repeat(1501),expectedUpdatedAt:''})).status,400);
+  r=await req('/api/aid-card-settings','PUT',{...card.settings,orgName:'MASJID RAHMANI',address:'Kampung Sadek\n09200 Kupang, Kedah',numberLabel:'No. Siri',heading:'{agihan}',timeNote:'(sila tepati masa)',expectedUpdatedAt:''});assert.equal(r.status,200,await r.clone().text());card=await r.json();
+  assert.equal(card.settings.orgName,'MASJID RAHMANI');assert.equal(card.settings.address,'Kampung Sadek\n09200 Kupang, Kedah');assert.ok(card.updatedAt);
+  assert.equal((await req('/api/aid-card-settings','PUT',{...card.settings,expectedUpdatedAt:''})).status,409,'versi lama ditolak');
+  const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+  assert.equal((await req('/api/aid-card-settings/logo/left','POST',{file:{fileName:'logo.pdf',base64:Buffer.from('%PDF-1.4 test').toString('base64')}})).status,400,'logo mesti gambar');
+  r=await req('/api/aid-card-settings/logo/left','POST',{file:{fileName:'logo.png',base64:png}});assert.equal(r.status,200,await r.clone().text());card=await r.json();assert.equal(card.logos.left.fileName,'logo.png');assert.ok(card.logos.left.version);
+  r=await req('/api/aid-card-settings/logo/left');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/png');assert.equal(Buffer.from(await r.arrayBuffer()).toString('base64'),png);
+  assert.equal((await req('/api/aid-card-settings/logo/right')).status,404);
+  assert.equal((await req('/api/aid-card-settings/logo/left/remove','POST',{})).status,200);assert.equal((await (await req('/api/aid-card-settings')).json()).logos.left,null);
+  // Tajuk khas pada kad disimpan pada agihan.
+  r=await req('/api/aid-campaigns','POST',{aidTypeId:typeId,title:'Zakat Fitrah',cardTitle:'Penyampaian Wang Zakat Aidilfitri 1446H/2025',startDate:'2026-03-30',endDate:'2026-04-02',amount:'100'});assert.equal(r.status,201);
+  assert.equal((await (await req('/api/aid-campaigns/'+(await r.json()).id)).json()).campaign.cardTitle,'Penyampaian Wang Zakat Aidilfitri 1446H/2025');
   const backup=await (await req('/api/backup')).json();assert.equal(backup.aidTypes[0].selectionRule,'Ketat');
   assert.equal((await req('/api/restore/preview','POST',backup)).status,409);
  }finally{if(child.exitCode===null){const exit=once(child,'exit');child.kill();await exit;}await rm(dir,{recursive:true,force:true});}
