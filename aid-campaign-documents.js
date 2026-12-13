@@ -24,7 +24,7 @@ export async function aidCampaignDocumentRoutes({req,res,user,db,json,body,campa
  if(!m[1]&&req.method==='POST'){
   const input=await body(req,8*1024*1024);
   if(!Object.hasOwn(documentKinds,input.kind))throw Error('Sila pilih jenis dokumen yang sah.');
-  if(campaign.status==='cancelled'){json(res,409,{error:'Dokumen tidak boleh ditambah pada agihan yang dibatalkan.'});return true;}
+  if(campaign.status==='cancelled'){json(res,409,{error:'Dokumen tidak boleh ditambah pada agihan yang tidak aktif.'});return true;}
   if(input.kind==='signed'&&!['approved','completed'].includes(campaign.status)){json(res,409,{error:'Senarai bertandatangan hanya boleh dimuat naik selepas agihan diluluskan JK.'});return true;}
   const file=validateDocument(input.file),now=new Date().toISOString();
   const result=withAudit(db,user,'Muat naik dokumen agihan','agihan',campaign.id,()=>db.prepare('INSERT INTO aid_campaign_documents(campaignId,kind,fileName,mimeType,byteLength,sha256,data,uploadedBy,uploadedAt) VALUES(?,?,?,?,?,?,?,?,?)').run(campaign.id,input.kind,file.fileName,file.mimeType,file.byteLength,file.sha256,file.data,user.fullName||user.username,now),`${documentKinds[input.kind]} · ${file.fileName}`);

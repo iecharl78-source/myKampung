@@ -193,7 +193,17 @@ test('Agihan API: jenis, calon, had, kelulusan JK, penerimaan dan sekatan pemuli
   assert.equal((await req('/api/aid-card-settings/logo/left/remove','POST',{})).status,200);assert.equal((await (await req('/api/aid-card-settings')).json()).logos.left,null);
   // Tajuk khas pada kad disimpan pada agihan.
   r=await req('/api/aid-campaigns','POST',{aidTypeId:typeId,title:'Zakat Fitrah',cardTitle:'Penyampaian Wang Zakat Aidilfitri 1446H/2025',startDate:'2026-03-30',endDate:'2026-04-02',amount:'100'});assert.equal(r.status,201);
-  assert.equal((await (await req('/api/aid-campaigns/'+(await r.json()).id)).json()).campaign.cardTitle,'Penyampaian Wang Zakat Aidilfitri 1446H/2025');
+  const fitrah=(await r.json()).id;let fd=await (await req('/api/aid-campaigns/'+fitrah)).json();
+  assert.equal(fd.campaign.cardTitle,'Penyampaian Wang Zakat Aidilfitri 1446H/2025');
+  // Nyahaktif (sebab wajib) dan aktifkan semula ke Draf; agihan yang telah merekod penerimaan tidak boleh dinyahaktif.
+  const act=async(action,note='')=>{const d=await (await req('/api/aid-campaigns/'+fitrah)).json();return req(`/api/aid-campaigns/${fitrah}/status`,'POST',{action,note,expectedUpdatedAt:d.campaign.updatedAt});};
+  assert.equal((await act('cancel')).status,400,'sebab nyahaktif wajib');
+  assert.equal((await act('reactivate')).status,409,'hanya agihan tidak aktif boleh diaktifkan semula');
+  assert.equal((await act('cancel','Dicipta tersilap')).status,200);
+  fd=await (await req('/api/aid-campaigns/'+fitrah)).json();assert.equal(fd.campaign.status,'cancelled');assert.equal(fd.campaign.statusLabel,'Tidak aktif');assert.equal(fd.campaign.inactiveReason,'Dicipta tersilap');assert.ok(fd.campaign.inactiveBy);assert.ok(fd.campaign.inactiveAt);
+  assert.equal((await act('reactivate')).status,200);
+  fd=await (await req('/api/aid-campaigns/'+fitrah)).json();assert.equal(fd.campaign.status,'draft');assert.equal(fd.campaign.inactiveReason,'');assert.equal(fd.campaign.approvedAt,'');
+  {const d=await (await req('/api/aid-campaigns/'+id)).json();assert.equal((await req(`/api/aid-campaigns/${id}/status`,'POST',{action:'cancel',note:'Salah',expectedUpdatedAt:d.campaign.updatedAt})).status,409,'agihan Selesai tidak boleh dinyahaktif');}
   const backup=await (await req('/api/backup')).json();assert.equal(backup.aidTypes[0].selectionRule,'Ketat');
   assert.equal((await req('/api/restore/preview','POST',backup)).status,409);
  }finally{if(child.exitCode===null){const exit=once(child,'exit');child.kill();await exit;}await rm(dir,{recursive:true,force:true});}

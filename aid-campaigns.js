@@ -8,7 +8,7 @@ import {todayInMalaysia,calculateAge} from './public/age.js';
 import {checkProvider} from './housing.js';
 import {initializeAidCampaignDocuments,aidCampaignDocumentRoutes,listDocuments} from './aid-campaign-documents.js';
 
-export const campaignStatuses={draft:'Draf',submitted:'Menunggu kelulusan JK',approved:'Diluluskan JK',completed:'Selesai',cancelled:'Dibatalkan'};
+export const campaignStatuses={draft:'Draf',submitted:'Menunggu kelulusan JK',approved:'Diluluskan JK',completed:'Selesai',cancelled:'Tidak aktif'};
 const schoolLevels=['Sekolah rendah','Sekolah menengah'];
 
 export function initializeAidCampaigns(db){
@@ -20,6 +20,8 @@ export function initializeAidCampaigns(db){
  db.exec("UPDATE aid_campaigns SET selectionRule='Biasa' WHERE selectionRule='Umum'");
  // Masa majlis agihan (untuk kad jemputan) dan penerima sebenar dalam isi rumah ('' = ketua isi rumah, atau personKey ahli keluarga).
  if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name==='eventTime'))db.exec("ALTER TABLE aid_campaigns ADD COLUMN eventTime TEXT NOT NULL DEFAULT ''");
+ // Agihan tidak aktif (nyahaktif, contohnya dicipta tersilap): sebab, oleh dan tarikh.
+ for(const col of ['inactiveReason','inactiveBy','inactiveAt'])if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name===col))db.exec(`ALTER TABLE aid_campaigns ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
  // Tajuk khas pada kad jemputan (kosong = nama agihan).
  if(!db.prepare('PRAGMA table_info(aid_campaigns)').all().some(c=>c.name==='cardTitle'))db.exec("ALTER TABLE aid_campaigns ADD COLUMN cardTitle TEXT NOT NULL DEFAULT ''");
  if(!db.prepare('PRAGMA table_info(aid_campaign_participants)').all().some(c=>c.name==='recipientKey'))db.exec("ALTER TABLE aid_campaign_participants ADD COLUMN recipientKey TEXT NOT NULL DEFAULT ''");
@@ -193,7 +195,7 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
  }
  if(action==='status'&&req.method==='POST'){
   const input=await body(req),kind=input.action;if(input.expectedUpdatedAt!==campaign.updatedAt){json(res,409,{error:'Agihan telah berubah. Muat semula dan semak semula.'});return true;}
-  const rules={submit:{from:['draft'],to:'submitted',admin:false,label:'Hantar agihan untuk kelulusan JK'},approve:{from:['submitted'],to:'approved',admin:true,label:'Luluskan agihan (JK)'},return:{from:['submitted','approved'],to:'draft',admin:true,label:'Kembalikan agihan kepada Draf'},complete:{from:['approved'],to:'completed',admin:true,label:'Tandakan agihan selesai'},cancel:{from:['draft','submitted','approved'],to:'cancelled',admin:true,label:'Batalkan agihan'}};
+  const rules={submit:{from:['draft'],to:'submitted',admin:false,label:'Hantar agihan untuk kelulusan JK'},approve:{from:['submitted'],to:'approved',admin:true,label:'Luluskan agihan (JK)'},return:{from:['submitted','approved'],to:'draft',admin:true,label:'Kembalikan agihan kepada Draf'},complete:{from:['approved'],to:'completed',admin:true,label:'Tandakan agihan selesai'},cancel:{from:['draft','submitted','approved'],to:'cancelled',admin:true,label:'Nyahaktif agihan'},reactivate:{from:['cancelled'],to:'draft',admin:true,label:'Aktifkan semula agihan'}};
   const rule=rules[kind];if(!rule)throw Error('Sila pilih tindakan agihan yang sah.');
   if(rule.admin&&!admin){json(res,403,{error:'Tindakan ini terhad kepada pentadbir.'});return true;}
   if(!rule.from.includes(campaign.status)){json(res,409,{error:`Tindakan tidak dibenarkan semasa agihan berstatus ${campaignStatuses[campaign.status]}.`});return true;}
@@ -201,8 +203,9 @@ export async function aidCampaignRoutes({req,res,path,user,db,json,body}){
   if(kind==='submit'&&!counts.total)throw Error('Sila tambah sekurang-kurangnya seorang penerima sebelum menghantar untuk kelulusan.');
   if(['return','cancel'].includes(kind)&&counts.received)throw Error('Sila tandakan agihan Selesai: penerimaan bantuan telah direkodkan untuk sebahagian penerima.');
   const note=text(input.note,500);if(kind==='approve'&&!note)throw Error('Sila isi catatan kelulusan JK, contohnya tarikh mesyuarat.');
+  if(kind==='cancel'&&!note)throw Error('Sila isi sebab nyahaktif, contohnya agihan dicipta tersilap.');
   const time=new Date(Math.max(Date.now(),Date.parse(campaign.updatedAt)+1)).toISOString(),approver=db.prepare('SELECT fullName,username FROM users WHERE id=?').get(user.id);
-  withAudit(db,user,rule.label,'agihan',campaign.id,()=>kind==='approve'?db.prepare('UPDATE aid_campaigns SET status=?,approvalNote=?,approvedBy=?,approvedAt=?,updatedAt=? WHERE id=?').run(rule.to,note,approver?.fullName||approver?.username||user.username,time,time,campaign.id):kind==='return'?db.prepare("UPDATE aid_campaigns SET status=?,approvalNote='',approvedBy='',approvedAt='',updatedAt=? WHERE id=?").run(rule.to,time,campaign.id):db.prepare('UPDATE aid_campaigns SET status=?,updatedAt=? WHERE id=?').run(rule.to,time,campaign.id),note);
+  withAudit(db,user,rule.label,'agihan',campaign.id,()=>kind==='approve'?db.prepare('UPDATE aid_campaigns SET status=?,approvalNote=?,approvedBy=?,approvedAt=?,updatedAt=? WHERE id=?').run(rule.to,note,approver?.fullName||approver?.username||user.username,time,time,campaign.id):kind==='return'?db.prepare("UPDATE aid_campaigns SET status=?,approvalNote='',approvedBy='',approvedAt='',updatedAt=? WHERE id=?").run(rule.to,time,campaign.id):kind==='cancel'?db.prepare('UPDATE aid_campaigns SET status=?,inactiveReason=?,inactiveBy=?,inactiveAt=?,updatedAt=? WHERE id=?').run(rule.to,note,approver?.fullName||approver?.username||user.username,time,time,campaign.id):kind==='reactivate'?db.prepare("UPDATE aid_campaigns SET status=?,approvalNote='',approvedBy='',approvedAt='',inactiveReason='',inactiveBy='',inactiveAt='',updatedAt=? WHERE id=?").run(rule.to,time,campaign.id):db.prepare('UPDATE aid_campaigns SET status=?,updatedAt=? WHERE id=?').run(rule.to,time,campaign.id),note);
   json(res,200,{ok:true});return true;
  }
  if(action==='receive'&&req.method==='POST'){
